@@ -61,6 +61,8 @@ func replayProcessor(rpl *inspector.LoadedReplay) ([]packet.PacketParser, []insp
 		KeepResults:     true,
 		MakeDebugStream: true,
 		ECS:             &ecs.Mgr,
+		EnginePreField:  rpl.Header.UsesFMExtendedFields(),
+		TargetExtraTail: rpl.Header.UsesFMExtendedFields(),
 	}
 	slot := &packetslot.PacketSlotParser{KeepMessages: true}
 	kills := &packetkill.PacketKillParser{

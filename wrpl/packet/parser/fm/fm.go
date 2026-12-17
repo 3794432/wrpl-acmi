@@ -19,6 +19,14 @@ type PacketFlightModelParser struct {
 	Results         []FMUpdatePacket
 	MakeDebugStream bool
 	DebugStream     []packet.ParsedPacket
+	// EnginePreField opts into the optional engine pre-field that 0x00018C37
+	// inserts between the control-state bytes and the engine count: a presence
+	// bit, then a uint16 when set. Older replays keep the original layout.
+	EnginePreField bool
+	// TargetExtraTail opts into the optional trailing field that 0x00018C37
+	// appends to each target designation record: a presence bit, then a
+	// compressed value when set.
+	TargetExtraTail bool
 }
 
 func (p *PacketFlightModelParser) Name() string {
@@ -284,6 +292,19 @@ func (p *PacketFlightModelParser) Parse2(pk *packet.Packet) (*FMUpdatePacket, er
 			return ret, fmt.Errorf("reading unk13: %w", err)
 		}
 
+		if p.EnginePreField {
+			var present bool
+			present, err = r.ReadBit()
+			if err != nil {
+				return ret, fmt.Errorf("reading engine pre-field present bit: %w", err)
+			}
+			if present {
+				if _, err = r.ReadU16LE(); err != nil {
+					return ret, fmt.Errorf("reading engine pre-field value: %w", err)
+				}
+			}
+		}
+
 		ed.EnginesData, err = parseEngines(r)
 		if err != nil {
 			return ret, fmt.Errorf("reading engines: %w", err)
@@ -313,7 +334,7 @@ func (p *PacketFlightModelParser) Parse2(pk *packet.Packet) (*FMUpdatePacket, er
 			}
 		}
 
-		ed.TargetsData, err = readTargets(r)
+		ed.TargetsData, err = readTargets(r, p.TargetExtraTail)
 		if err != nil {
 			return ret, fmt.Errorf("reading targets: %w", err)
 		}
@@ -362,7 +383,7 @@ func (p *PacketFlightModelParser) Parse2(pk *packet.Packet) (*FMUpdatePacket, er
 	return ret, nil
 }
 
-func readTargets(r *danet.BitReader) ([]FMTargetData, error) {
+func readTargets(r *danet.BitReader, extraTail bool) ([]FMTargetData, error) {
 	targetsCount := [1]byte{}
 	_, err := r.ReadBitsInto(4, targetsCount[:])
 	if err != nil {
@@ -373,7 +394,7 @@ func readTargets(r *danet.BitReader) ([]FMTargetData, error) {
 	}
 	ret := make([]FMTargetData, targetsCount[0])
 	for i := range targetsCount[0] {
-		ret[i], err = readTarget(r)
+		ret[i], err = readTarget(r, extraTail)
 		if err != nil {
 			// A partial list must not be mistaken for a complete designation
 			// update. nil means unavailable; a successful empty list means clear.
@@ -406,7 +427,7 @@ type FMTargetData struct {
 	Unk19 uint32
 }
 
-func readTarget(r *danet.BitReader) (ret FMTargetData, err error) {
+func readTarget(r *danet.BitReader, extraTail bool) (ret FMTargetData, err error) {
 	ret.Unk0, err = r.ReadByte()
 	if err != nil {
 		return ret, fmt.Errorf("reading unk0: %w", err)
@@ -499,6 +520,18 @@ func readTarget(r *danet.BitReader) (ret FMTargetData, err error) {
 			return ret, fmt.Errorf("reading unk19: %w", err)
 		}
 
+	}
+	if extraTail {
+		var present bool
+		present, err = r.ReadBit()
+		if err != nil {
+			return ret, fmt.Errorf("reading target extra tail present bit: %w", err)
+		}
+		if present {
+			if _, err = r.ReadCompressed(); err != nil {
+				return ret, fmt.Errorf("reading target extra tail value: %w", err)
+			}
+		}
 	}
 	return ret, nil
 }

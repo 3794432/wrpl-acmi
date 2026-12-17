@@ -24,6 +24,23 @@ func TestReplayLayoutVersionBoundary(t *testing.T) {
 	}
 }
 
+func TestFMExtendedFieldsVersionBoundary(t *testing.T) {
+	for _, tc := range []struct {
+		version  int32
+		extended bool
+	}{
+		{0x00018C1C, false},
+		{0x00018C2D, false},
+		{0x00018C36, false},
+		{0x00018C37, true},
+		{0x00018C38, true},
+	} {
+		if got := (WRPLHeader{Version: tc.version}).UsesFMExtendedFields(); got != tc.extended {
+			t.Errorf("version %#x: extended=%v, want %v", tc.version, got, tc.extended)
+		}
+	}
+}
+
 func TestOpenReplayModernRevisions(t *testing.T) {
 	for _, version := range []int32{0x00018C1C, 0x00018C28, 0x00018C29} {
 		t.Run(fmt.Sprintf("%x", version), func(t *testing.T) {

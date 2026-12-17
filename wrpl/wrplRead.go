@@ -36,6 +36,12 @@ const (
 	replayVersionZstd      = 0x00018C1C
 	newSettingsSizeOffset  = 748
 	newResultsOffsetOffset = 684
+	// replayVersionFMExtended marks the December 2026 flight-model sync
+	// revision (0x00018C37). It inserts an optional engine pre-field after the
+	// control-state bytes and an optional trailing field in each target
+	// designation record. Earlier revisions (0x00018C1C, 0x00018C2D) keep the
+	// original layout.
+	replayVersionFMExtended = 0x00018C37
 )
 
 // UsesModernLayout reports whether the header and ECS construction layout
@@ -44,6 +50,14 @@ const (
 // Individual packet/component parsers still validate their wire data.
 func (h WRPLHeader) UsesModernLayout() bool {
 	return h.Version >= replayVersionZstd
+}
+
+// UsesFMExtendedFields reports whether the flight-model sync carries the
+// optional engine pre-field and the extra target-designation tail introduced in
+// 0x00018C37. Treat later revisions as extended too; the individual fields are
+// still gated by their own presence bits on the wire.
+func (h WRPLHeader) UsesFMExtendedFields() bool {
+	return h.Version >= replayVersionFMExtended
 }
 
 type zstdReadCloser struct {

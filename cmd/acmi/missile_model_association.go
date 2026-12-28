@@ -237,8 +237,9 @@ func missileAssociationSeekerKind(tr *track) (projectiles.SeekerKind, bool) {
 		if !ok {
 			continue
 		}
+		state.Kind = missileSeekerKind(tr, state.Kind)
 		switch state.Kind {
-		case projectiles.SeekerKindIR, projectiles.SeekerKindRadar:
+		case projectiles.SeekerKindIR, projectiles.SeekerKindRadar, projectiles.SeekerKindOptical:
 			if kind != projectiles.SeekerKindUnknown && kind != state.Kind {
 				return projectiles.SeekerKindUnknown, true
 			}
@@ -351,7 +352,7 @@ func missileAssociationGuidanceFromSource(source string) string {
 		return "IR"
 	}
 	if strings.Contains(value, "guidancetype=radar") {
-		if strings.Contains(value, "radarseeker.active=true") {
+		if strings.Contains(value, "radarseeker.active=true") || strings.Contains(value, "radarseeker.semiactive=false") {
 			return "ARH"
 		}
 		if strings.Contains(value, "radarseeker.active absent") || strings.Contains(value, "sarh") {
@@ -507,6 +508,8 @@ func missileAssociationFilterCandidates(candidates []missileAssociationCandidate
 
 func missileAssociationSeekerAllows(guidance string, kind projectiles.SeekerKind) bool {
 	switch kind {
+	case projectiles.SeekerKindOptical:
+		return guidance == "Optical"
 	case projectiles.SeekerKindIR:
 		return guidance == "IR" || guidance == "Optical"
 	case projectiles.SeekerKindRadar:

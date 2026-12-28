@@ -4,6 +4,9 @@ from build_catalog import weapon_rows, aam_radar_source
 
 class WeaponEvidenceTests(unittest.TestCase):
     def test_radar_active_default_and_mixed_layouts(self):
+        self.assertIn('ARH', aam_radar_source({'radarSeeker': {'semiActive': False}}))
+        self.assertIn('SARH', aam_radar_source({'radarSeeker': {'semiActive': True}}))
+        self.assertEqual(aam_radar_source({'radarSeeker': {'semiActive': True, 'active': True}}), '')
         self.assertIn('SARH', aam_radar_source({'radarSeeker': {}}))
         self.assertIn('SARH', aam_radar_source({'radarSeeker': {'active': False}}))
         self.assertEqual(aam_radar_source({'radarSeeker': {'active': True}}), ', radarSeeker.active=true')

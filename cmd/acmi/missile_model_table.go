@@ -38,6 +38,7 @@ type missileModelEntry struct {
 }
 
 type missileModelAliasEntry struct {
+	IRNavigation string `json:"ir_navigation,omitempty"`
 	Model        string `json:"model"`
 	InternalName string `json:"internal_name"`
 	Confidence   string `json:"confidence"`
@@ -50,6 +51,7 @@ type missileModelReplay struct {
 }
 
 type missileModelTable struct {
+	embedded      bool
 	Schema        int                               `json:"schema"`
 	GeneratedFrom []string                          `json:"generated_from"`
 	Aliases       map[string]missileModelAliasEntry `json:"aliases,omitempty"`
@@ -94,6 +96,7 @@ func loadMissileModels(spec string) (*missileModelTable, error) {
 		if err := validateMissileModelTable(table); err != nil {
 			return nil, err
 		}
+		table.embedded = true
 		return table, nil
 	default:
 		data, err := readMissileModelsFile(spec)

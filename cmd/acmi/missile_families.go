@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	packetecs2 "github.com/maxsupermanhd/wrpl-inspector/v3/wrpl/packet/parser/ecs2"
+	"github.com/maxsupermanhd/wrpl-inspector/v3/wrpl/packet/parser/projectiles"
 )
 
 //go:embed data/missile_carriers.json
@@ -37,9 +38,8 @@ var missileCarriers = func() missileCarrierCatalog {
 	return catalog
 }()
 
-// Family-only identities are deliberately created after all exact-model
-// association stages. An empty InternalName and Inferred confidence prevent
-// a display family from masquerading as a decoded variant or propagating one.
+// Run after exact-model association. Both families and variants narrowed by
+// optical layout are display inferences and must not propagate as decoded IDs.
 func applyMissileFamilyNames(tracks []*track, table *missileModelTable) int {
 	return applyMissileFamilyNamesWithCatalog(tracks, table, missileCarriers)
 }
@@ -49,6 +49,18 @@ func applyMissileFamilyNamesWithCatalog(tracks []*track, table *missileModelTabl
 		return 0
 	}
 	aliases := newMissileAssociationAliasIndex(table)
+	navigation := make(map[string]string)
+	for _, entry := range table.Aliases {
+		if entry.IRNavigation == "" {
+			continue
+		}
+		profile, known := navigation[entry.Model]
+		if known && profile != entry.IRNavigation {
+			navigation[entry.Model] = ""
+		} else {
+			navigation[entry.Model] = entry.IRNavigation
+		}
+	}
 	adopted := 0
 	for _, tr := range tracks {
 		if tr == nil || !tr.key.missile || tr.surfaceLaunch != nil || tr.projectileSource == nil || tr.missileModel == nil {
@@ -111,18 +123,71 @@ func applyMissileFamilyNamesWithCatalog(tracks []*track, table *missileModelTabl
 			candidates = append(candidates, options...)
 			evidenceSource = "CarrierOptionsGuidanceFamily"
 		}
+		profile := ""
+		if kind == missileNameArmamentTriggerAAM && seeker == projectiles.SeekerKindIR {
+			profile = inferredIRNavigation(tr)
+		}
+		if profile != "" {
+			compatible := candidates[:0]
+			for _, candidate := range candidates {
+				if nav := navigation[candidate.model]; nav == "" || nav == profile {
+					compatible = append(compatible, candidate)
+				}
+			}
+			candidates = compatible
+		}
 		family, variants := commonMissileFamily(candidates, catalog.Families)
 		if family == "" {
 			continue
 		}
 		info.Model, info.Family, info.FamilyCarrier = family, family, carrier
+		if profile != "" && len(variants) == 1 && navigation[variants[0]] == profile {
+			info.Model, info.Family = variants[0], ""
+			evidenceSource = strings.TrimSuffix(evidenceSource, "Family") + "+IRLayout"
+		}
 		info.InternalName = ""
 		info.Source, info.Confidence = evidenceSource, "Inferred"
 		info.ModelCandidates, info.ModelTableApplied = variants, true
-		tr.name = family
+		tr.name = info.Model
 		adopted++
 	}
 	return adopted
+}
+
+// The optical sync layout correlates with a missile's navigation capability,
+// not whether a data link is active. Require agreement across distinct times.
+func inferredIRNavigation(tr *track) string {
+	var profile string
+	var first uint32
+	confirmed := false
+	for _, sample := range tr.samples {
+		state, ok := missileSeekerStateForSample(sample)
+		if !ok || state.Kind != projectiles.SeekerKindOptical {
+			continue
+		}
+		var current string
+		switch state.OpticalLOSOffset {
+		case 51:
+			current = "direct"
+		case 341, 373:
+			current = "IOG"
+		case 349, 381:
+			current = "IOG+DL"
+		default:
+			continue
+		}
+		if profile == "" {
+			profile, first = current, sample.t
+		} else if profile != current {
+			return ""
+		} else if sample.t != first {
+			confirmed = true
+		}
+	}
+	if !confirmed {
+		return ""
+	}
+	return profile
 }
 
 func commonMissileFamily(candidates []missileAssociationCandidate, families map[string]string) (string, []string) {

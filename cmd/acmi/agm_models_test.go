@@ -16,8 +16,9 @@ func TestEmbeddedAGMNamesAndOptOut(t *testing.T) {
 		"su_kh_29td": "Kh-29TD", "su_kh_38mt": "Kh-38MT",
 		"us_agm_65d": "AGM-65D", "us_agm_88c": "AGM-88C",
 		"cn_ld10": "LD-10", "us_agm_12c_bullpup": "AGM-12C",
-		"us_hellfire_agm_114_k": "AGM-114K", "spike_er": "Spike ER",
-		"su_lmur": "LMUR", "us_agm_119a_penguin": "AGM-119A Penguin", "us_agm_65k": "us_agm_65k",
+		"us_hellfire_agm_114_k": "AGM-114K", "spike_er": "Spike ER (MITL)",
+		"su_lmur": "LMUR (MITL)", "su_lmur_wo_mitl": "LMUR",
+		"us_agm_119a_penguin": "AGM-119A Penguin", "us_agm_65k": "us_agm_65k",
 	} {
 		entry, ok := table.Aliases[alias]
 		if !ok || entry.Model != model || entry.Role != "AGM" || entry.Source == "" {

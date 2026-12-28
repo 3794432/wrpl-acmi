@@ -20,10 +20,10 @@ import urllib.error
 import urllib.request
 
 
-COMMIT = "f7952e4291e9fd7b6fe38e84020dddef925c3457"
+COMMIT = "3acfb7c4b6c7b0ca2b7b62928819c5145e095081"
 REPOSITORY = "gszabi99/War-Thunder-Datamine"
-FLIGHTMODELS_TREE = "298a56c0cd83f9b11f6ee3d6e7ba53fc3c98dd25"
-SENSORS_TREE = "68bede0daa581d1d211f2b5dc3418a29a70dd7b4"
+FLIGHTMODELS_TREE = "ee6c2d39e998c10297a8377c00c88bbab3f91c0a"
+SENSORS_TREE = "2656c8d7b5f9afe5408e651494bb2f9e61b4836a"
 FLIGHTMODELS_PREFIX = "aces.vromfs.bin_u/gamedata/flightmodels/"
 SENSORS_PREFIX = "aces.vromfs.bin_u/gamedata/sensors/"
 SCHEMA = 1
@@ -143,7 +143,7 @@ def sensor_source_name(reference: str) -> str:
 def transceiver_record(key: str, value: dict) -> dict:
     record = {
         "id": key,
-        "visibility_type": value.get("visibilityType") or "",
+        "visibility_type": value.get("targetSignatureType") or value.get("visibilityType") or "",
         "active": value.get("active", True) is not False,
     }
     return record

@@ -86,17 +86,21 @@ WT_GroundStatic=1
 
 ### 制导类型与基础型号回退
 
-已支持的 AAM 飞行中导引头布局同时参与制导分类：IR 布局可在型号未知时确认红外类别；雷达布局仍需结合独立模板或型号依据区分 ARH/SARH。冲突、未解码布局保留未知，不据此编造锁定状态。
+已支持的 AAM 飞行中导引头布局同时参与制导分类：IR 布局可在型号未知时确认红外类别；雷达布局仍需结合独立模板或型号依据区分 ARH/SARH。冲突、未解码布局保留未知，该分类本身不产生 `LockedTarget`，也不改变记录的导引头状态。
 
-具体型号识别之后，默认 `-missile-models embedded` 可将同一弹族的兼容变体合并为基础型号，例如 AIM-120A/B/C/D 显示 `AIM-120`，AIM-9 和 R-73 的不同变体分别显示 `AIM-9`、`R-73`。优先使用完整实际载机弹药（`ReplayOwnerLoadoutFamily`）；不足时，可结合精确发射时刻的载机型号，从固定版本的可挂载槽目录中按武器类别、模板和已解码导引头类型筛选（`CarrierOptionsGuidanceFamily`）。目录扫描 1,652 份定义，覆盖 490 份飞机/直升机配置，仅使用明确的 `WeaponSlots`/`commonWeapons` 导弹引用。`weapons/containers` 组合挂架会递归展开到精确导弹定义，保留每一层依赖的 Git blob 哈希；循环、缺失引用或超过深度限制仍视为未解析。AAM 目录同时按已确立的资产约定，将省略或为假的 `radarSeeker.active` 识别为 SARH，不将该规则用于 AGM 被动雷达导引头。这可将 Sparrow 挂架对应为 `AIM-7`、MiG-29 的兼容 SARH 候选对应为 `R-27`，同时保留未分变体标记。没有挂载槽定义、对应武器类别引用未完整识别、载机身份未知或仍剩多个弹族时不命名。
+默认内嵌型号表会先用 [实际挂载与 WeaponRef](ACMI_SENSOR_STATES.zh-CN.md) 查找精确型号。该步骤读取本次出击的具名预设或自定义挂载，按武器类别和索引定位发射器，保留已有精确型号。若挂载信息不完整或与导引头冲突，继续使用原有回退规则。
+
+具体型号识别之后，默认 `-missile-models embedded` 可将同一弹族的兼容变体合并为基础型号，例如 AIM-120A/B/C/D 显示 `AIM-120`，AIM-9 和 R-73 的不同变体分别显示 `AIM-9`、`R-73`。优先使用完整实际载机弹药（`ReplayOwnerLoadoutFamily`）；不足时，可结合精确发射时刻的载机型号，从固定版本的可挂载槽目录中按武器类别、模板和已解码导引头类型筛选（`CarrierOptionsGuidanceFamily`）。目录覆盖 520 份飞机/直升机配置，仅使用明确的 `WeaponSlots`/`commonWeapons` 导弹引用。`weapons/containers` 组合挂架会递归展开到精确导弹定义，保留每一层依赖的 Git blob 哈希；循环、缺失引用或超过深度限制仍视为未解析。AAM 目录同时按已确立的资产约定，将省略或为假的 `radarSeeker.active` 识别为 SARH，不将该规则用于 AGM 被动雷达导引头。这可将 Sparrow 挂架对应为 `AIM-7`、MiG-29 的兼容 SARH 候选对应为 `R-27`，同时保留未分变体标记。没有挂载槽定义、对应武器类别引用未完整识别、载机身份未知或仍剩多个弹族时不命名。
 
 基础型号写入原生 `Name/CallSign` 和 `WT_MissileModel`，保留变体候选，并标记置信度 `Inferred`、`WT_MissileFamily`、`WT_MissileVariantUnresolved=1`；载机可挂载目录推断另写 `WT_MissileFamilyCarrier`。`WT_MissileInternalName` 留空，表示没有解出具体变体。已有具体型号和手动显示名优先；这类推断不向其他导弹传播，也不把静态制导属性当作记录的工作状态。`-missile-models off` 关闭基础型号推断，已支持的导引头类别识别仍独立工作。若候选同时包含 AIM-9 和 R-73，可退回 `AAM (IR)`，不按国籍或发射顺序二选一。
 
 先生成 AAM/AGM 别名表，再运行 `python tools/agm/build_carrier_catalog.py --cache <资产缓存> --fetch --out cmd/acmi/data/missile_carriers.json` 重建。每份飞行器定义均校验固定 Git 树中的 blob 哈希；去掉 `--fetch` 可离线重建。EXE 只内嵌精简名称、引用及来源，运行时不需要游戏资产或联网。
 
+随后运行 `python tools/agm/build_weapon_refs.py --cache <资产缓存> --fetch` 生成 `cmd/acmi/data/weapon_refs.json`。使用同一固定版本的 `tree.json`、机型、挂架、预设及武器本地化文件。缓存齐全时可省略 `--fetch`。
+
 ## 空对地导弹型号
 
-默认 `-missile-models embedded` 使用固定 Datamine 版本的 AGM 目录（`cmd/acmi/data/agm_models.json`），依据明确的制导武器字段及 `units_weaponry.csv` 英文名称生成 680 个别名、177 个显示名称（166 个有译名，11 个保留未翻译的内部标识）。覆盖 Maverick、Hellfire、Kh-25/29/31/38/58/59、LD-10、YJ-91、HOT、Spike、Brimstone 等弹族。目录提供名称对应关系，不将某局数字武器 ID 当成全游戏通用型号编号。
+默认 `-missile-models embedded` 使用固定 Datamine 版本的 AGM 目录（`cmd/acmi/data/agm_models.json`），依据明确的制导武器字段及 `units_weaponry.csv` 英文名称生成 714 个别名、186 个显示名称（174 个有译名，12 个保留未翻译的内部标识）。覆盖 Maverick、Hellfire、Kh-25/29/31/38/58/59、LD-10、YJ-91、HOT、Spike、Brimstone 等弹族。目录提供名称对应关系，不将某局数字武器 ID 当成全游戏通用型号编号。
 
 武器报告按记录的同一发射者及 250 ms 内的销毁时刻唯一匹配导弹；一致的报告证据可命名同局相同原始构造标识、模板及 AGM 类别的其他导弹。精确载机的弹药快照也可提供唯一兼容型号，或在相同发射者、实体代次和武器组中传播强身份依据。即使数字 ID 相同，AAM 与 AGM 别名也分别处理。混装、未知或冲突的挂载保留候选，不按发射顺序、速度或挂点序号选择变体；SAM 的最新改进型假定不用于 AGM。
 
@@ -144,9 +148,11 @@ SAM 飞行轨迹默认导出。地面武器组 19–21 的 Rocket 构造记录�
 
 ## 雷达几何
 
-`LockedTargetAzimuth` 是机体相对方位角，向右为正；`LockedTargetElevation` 是机体相对俯仰角，向上为正，单位均为度。距离和角度只使用事件时刻或之前最多一秒的有效位置，并检查对象生命周期。
+对载机雷达目标指定，`LockedTargetAzimuth` 是机体相对方位角，向右为正；`LockedTargetElevation` 是机体相对俯仰角，向上为正，单位均为度。距离和角度只使用事件时刻或之前最多一秒的有效位置，并检查对象生命周期。
 
 解锁、目标销毁或几何无效时，相应字段会清空；切换到具有新鲜几何信息的目标时立即更新。双方位置重合时，距离可为零，但角度没有定义。更多说明见[雷达目标指定](ACMI_RADAR_LOCKS.md)。
+
+导弹导引头的 `LockedTarget` 默认导出，不输出机体相对角度。仅当 WeaponSync 609 位雷达导引头块为 `TRK` 且具有目标估计时，才用其目标估计点匹配有效的飞机出击，并排除发射载机。候选位置按最多跨越 1500 ms 的线性插值计算；最近候选误差不超过 150 米，且次近候选与最近候选相差超过 200 米才视为有效匹配。连续两次间隔不超过 1 秒匹配到同一目标后建立目标引用；同一目标匹配一旦中断，包括失锁、歧义或超时，即清除（`LockedTarget=0`，并清空 `WT_SeekerTargetSource`）；目标出击结束也会使其到期清除。`WT_SeekerTargetSource=TrackEstimate` 标明目标由目标估计匹配推断，并非从 WeaponSync 直接读出目标 UID。既有 `RadarMode`、`LockedTargetMode` 和原始 `LockedTargetRange` 的处理不变，详见[导引头状态](ACMI_SENSOR_STATES.zh-CN.md)。
 
 ## CSV 与格式兼容性
 

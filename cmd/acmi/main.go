@@ -344,6 +344,7 @@ func runACMIMain() (retErr error) {
 	applyMissileModelNamesWithAliases(tracks, missileNames, missileModelTable.killAliases())
 	applyMissileModelsForReplay(tracks, missileModelTable, replaySHA)
 	applyMissileModelAssociations(tracks, missileModelTable)
+	applyOwnerWeaponRefs(tracks, missileModelTable)
 	applyMissileFamilyNames(tracks, missileModelTable)
 	effectiveSAMFallback := "off"
 	if missileModelTable != nil {
@@ -872,6 +873,14 @@ func writeACMIWithContext(path string, header wrpl.WRPLHeader, tracks []*track, 
 	}
 
 	ids := acmiObjectIDs(tracks)
+	var seekerAircraft []*track
+	if !ctx.suppressSeekerProperties {
+		for _, tr := range tracks {
+			if isKillAircraft(tr) && len(tr.samples) >= 2 {
+				seekerAircraft = append(seekerAircraft, tr)
+			}
+		}
+	}
 	if ctx.radarLocks != nil {
 		ctx.radarLocks.prepare(tracks, ids)
 	}
@@ -907,6 +916,7 @@ func writeACMIWithContext(path string, header wrpl.WRPLHeader, tracks []*track, 
 				continue
 			}
 			flight := enrichRecordedMissileFlight(tr.samples)
+			var link seekerTargetLink
 			for i, s := range tr.samples {
 				if s.t > end {
 					break
@@ -914,10 +924,25 @@ func writeACMIWithContext(path string, header wrpl.WRPLHeader, tracks []*track, 
 				position := acmiMissilePositionValue(s)
 				flightProps := missileFlightPropertiesWithINS(flight[i], s)
 				if !ctx.suppressSeekerProperties {
-					flightProps = append(flightProps, missileSeekerProperties(tr, s)...)
+					state, valid := missileSeekerStateForSample(s)
+					flightProps = append(flightProps, seekerStateProperties(tr, state, valid)...)
+					target := seekerTargetAt(tr, state, s.t, seekerAircraft)
+					change, expiry := link.update(target, s.t, ids)
+					if change != "" {
+						flightProps = append(flightProps, change)
+					}
+					// Clear even if no further missile sample arrives before expiry.
+					if expiry > s.t && expiry < end && (i+1 == len(tr.samples) || tr.samples[i+1].t > expiry) {
+						if !timesSeen[expiry] {
+							timesSeen[expiry] = true
+							times = append(times, expiry)
+						}
+						updates[expiry] = append(updates[expiry], id+","+clearSeekerTarget)
+						link = seekerTargetLink{}
+					}
 					for j, property := range flightProps {
 						if strings.HasPrefix(property, "Label=") {
-							flightProps[j] += " " + missileSeekerDisplayName(s)
+							flightProps[j] += " " + missileSeekerDisplayName(state)
 						}
 					}
 				}

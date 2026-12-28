@@ -531,11 +531,39 @@ func TestRadarModeRepeatedPrepareDoesNotLeakState(t *testing.T) {
 	}
 }
 
+func TestModernRadarSlotsAndManualLabels(t *testing.T) {
+	for model, ref := range map[string]string{
+		"f_35a":  "us_an_apg_81.blkx",
+		"su_35s": "su_n_035e_ols_35.blkx",
+		"j_35":   "cn_klj_j35.blkx",
+	} {
+		slots := defaultRadarModeCatalog.Models[model]
+		if len(slots) == 0 || slots[0] != ref || !radarModeSensorHasActiveRadar(defaultRadarModeCatalog.Sensors[ref]) {
+			t.Errorf("%s radar slot: %v", model, slots)
+		}
+		if !missileCarriers.Carriers[model].Complete["AAM"] {
+			t.Errorf("incomplete AAM options for %s", model)
+		}
+	}
+	for ref, sensor := range defaultRadarModeCatalog.Sensors {
+		if radarModeSensorHasActiveRadar(sensor) {
+			for _, pattern := range sensor.ScanPatterns {
+				if radarModeDisplayNames[pattern.ID] == "" {
+					t.Errorf("%s: missing manual label for %q", ref, pattern.ID)
+				}
+			}
+		}
+	}
+	if radarModeDisplayName("twsMedium") != "TWS MED" || radarModeDisplayName("radarTwsMedium") != "TWS MED RDR" {
+		t.Fatal("changed manual TWS labels")
+	}
+}
+
 func TestEmbeddedRadarModeCatalogProvenanceAndRWRSlot(t *testing.T) {
 	if defaultRadarModeCatalog == nil {
 		t.Fatal("embedded radar mode catalog did not load")
 	}
-	if got := defaultRadarModeCatalog.Source.Commit; got != "f7952e4291e9fd7b6fe38e84020dddef925c3457" {
+	if got := defaultRadarModeCatalog.Source.Commit; got != "3acfb7c4b6c7b0ca2b7b62928819c5145e095081" {
 		t.Fatalf("embedded commit = %q", got)
 	}
 	refs := defaultRadarModeCatalog.Models["f_16c_block_50"]

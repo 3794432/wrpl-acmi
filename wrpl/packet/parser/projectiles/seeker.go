@@ -18,6 +18,7 @@ const (
 	SeekerKindUnknown SeekerKind = "Unknown"
 	SeekerKindRadar   SeekerKind = "Radar"
 	SeekerKindIR      SeekerKind = "IR"
+	SeekerKindOptical SeekerKind = "Optical"
 )
 
 // SeekerMode is the state carried by a radar block. IR blocks have no lock
@@ -46,6 +47,7 @@ type SeekerState struct {
 	HasTargetEstimate bool
 	LineOfSight       [3]float32
 	HasLineOfSight    bool
+	OpticalLOSOffset  uint16
 	RangeMeters       uint16
 	HasRange          bool
 }
@@ -66,6 +68,14 @@ func (m RawMotion) SeekerState() (SeekerState, bool) {
 		Mode:      SeekerModeUnknown,
 		BitLength: m.SeekerBitLength,
 		RawBits:   append([]byte(nil), m.SeekerRawBits...),
+	}
+	// New optical records can be the same length as legacy radar records.
+	// Inspect the family byte and validate the packed unit vector first.
+	if state.BitLength >= 277 && state.RawBits[0] == 0 && decodeOpticalSeeker(&state) {
+		return state, true
+	}
+	if state.BitLength >= 311 && state.RawBits[0] == 3 && decodeShortRadarSeeker(&state) {
+		return state, true
 	}
 	switch m.SeekerBitLength {
 	case seekerRadarBits, seekerRadarModernBits:
@@ -113,6 +123,67 @@ func (m RawMotion) SeekerState() (SeekerState, bool) {
 	return state, true
 }
 
+// Air-to-air IR and air-to-ground TV/IIR share this family. A 290-bit
+// extension precedes LOS on inertially guided missiles. The 96-bit suffix
+// seen on ground attacks does not move LOS. No lock state is inferred.
+func decodeOpticalSeeker(state *SeekerState) bool {
+	header := uint16(state.RawBits[1])<<3 | uint16(state.RawBits[2]>>5)
+	var offset uint16
+	switch state.BitLength {
+	case 277, 373:
+		if header != 0x21 {
+			return false
+		}
+		offset = 51
+	case 285, 381:
+		if header != 0x24 {
+			return false
+		}
+		offset = 59
+	case 567, 663:
+		if header != 0x03 && header != 0x23 && header != 0x2b {
+			return false
+		}
+		offset = 341
+	case 575, 583, 671:
+		if header != 0x03 && header != 0x23 && header != 0x2b && header != 0x24 {
+			return false
+		}
+		offset = 349
+	case 599, 607:
+		if state.RawBits[1] != 3 {
+			return false
+		}
+		offset = state.BitLength - 226
+	default:
+		return false
+	}
+	readSeekerLOSWithTolerance(state, offset, 0.0001)
+	// Some 575-bit frames carry an extra byte after the shorter layout.
+	if !state.HasLineOfSight && state.BitLength == 575 && header == 0x2b {
+		offset = 341
+		readSeekerLOSWithTolerance(state, offset, 0.0001)
+	}
+	if state.HasLineOfSight {
+		state.Kind = SeekerKindOptical
+		state.OpticalLOSOffset = offset
+	}
+	return true
+}
+
+func decodeShortRadarSeeker(state *SeekerState) bool {
+	switch state.BitLength {
+	case 311, 312, 343, 601, 633:
+		readSeekerLOSWithTolerance(state, state.BitLength-267, 0.0001)
+	default:
+		return false
+	}
+	if state.HasLineOfSight {
+		state.Kind = SeekerKindRadar
+	}
+	return true
+}
+
 func decodeRadarSeekerValues(state *SeekerState, targetOffset int, losOffset uint16, rangeOffset int) {
 	var estimate [3]float32
 	for i := range estimate {
@@ -134,6 +205,10 @@ func decodeRadarSeekerValues(state *SeekerState, targetOffset int, losOffset uin
 }
 
 func readSeekerLOS(state *SeekerState, offset uint16) {
+	readSeekerLOSWithTolerance(state, offset, 0.02)
+}
+
+func readSeekerLOSWithTolerance(state *SeekerState, offset uint16, tolerance float64) {
 	var los [3]float32
 	for i := range los {
 		bits, ok := readSeekerLEBits(state.RawBits, state.BitLength, int(offset)+i*16, 16)
@@ -143,7 +218,7 @@ func readSeekerLOS(state *SeekerState, offset uint16) {
 		los[i] = float32(int16(uint16(bits))) / 32767
 	}
 	norm2 := float64(los[0])*float64(los[0]) + float64(los[1])*float64(los[1]) + float64(los[2])*float64(los[2])
-	if !finiteSeekerValues(los[:]) || math.Abs(math.Sqrt(norm2)-1) > 0.02 {
+	if !finiteSeekerValues(los[:]) || math.Abs(math.Sqrt(norm2)-1) > tolerance {
 		return
 	}
 	state.LineOfSight = los

@@ -14,6 +14,13 @@ SPEC.loader.exec_module(BUILDER)
 
 
 class RadarModeBuilderTests(unittest.TestCase):
+    def test_modern_signature_takes_precedence_over_legacy_visibility(self) -> None:
+        record = BUILDER.transceiver_record("esm", {
+            "active": False, "visibilityType": "radar", "targetSignatureType": "radarIntercept"
+        })
+        self.assertEqual(record["visibility_type"], "radarIntercept")
+        self.assertFalse(record["active"])
+
     def test_sensor_reference_is_relative_to_documented_game_data(self) -> None:
         self.assertEqual(
             BUILDER.sensor_reference({"blk": "gameData\\sensors\\us_an_apg_68_v_7.blk"}),

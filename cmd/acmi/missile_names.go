@@ -25,6 +25,7 @@ const (
 )
 
 type missileModelInfo struct {
+	MountSlot         int
 	WeaponID          uint32
 	HasWeaponID       bool
 	LeadingULEB       uint64
@@ -561,11 +562,15 @@ func missileModelProperties(tr *track) []string {
 		"WT_MissileModelConfidence="+missileNameConfidence(model.Confidence),
 	)
 	if model.ModelTableApplied {
+		if model.Source == "OwnerWeaponRef" && tr.projectileSource != nil {
+			props = append(props, "WT_WeaponRef="+strconv.FormatUint(uint64(tr.projectileSource.WeaponRef), 10),
+				"WT_WeaponSlot="+strconv.Itoa(model.MountSlot))
+		}
 		if model.Family != "" {
 			props = append(props, "WT_MissileFamily="+escapeACMIValue(model.Family), "WT_MissileVariantUnresolved=1")
-			if model.FamilyCarrier != "" {
-				props = append(props, "WT_MissileFamilyCarrier="+escapeACMIValue(model.FamilyCarrier))
-			}
+		}
+		if model.FamilyCarrier != "" {
+			props = append(props, "WT_MissileFamilyCarrier="+escapeACMIValue(model.FamilyCarrier))
 		}
 		if model.HasLeadingULEB {
 			props = append(props, "WT_LeadingULEB="+strconv.FormatUint(model.LeadingULEB, 10))
@@ -582,6 +587,8 @@ func missileModelProperties(tr *track) []string {
 
 func missileNameSource(source string) string {
 	switch source {
+	case "OwnerWeaponRef", "ReplayOwnerLoadout+IRLayout", "CarrierOptionsGuidance+IRLayout":
+		return source
 	case "KillReportMatched", "ReplayWeaponIDFromKillReport", "ReplayWeaponIDFromModelTable", "ReplayOwnerLoadoutMatched", "ReplayOwnerLoadoutPropagated", "ReplayOwnerLoadoutFamily", "CarrierOptionsGuidanceFamily", "LauncherConfigurationSingleAmmo", samVariantFallbackSource:
 		return source
 	default:

@@ -7,23 +7,19 @@ import (
 )
 
 // Display abbreviations do not alter recorded state names or native modes.
-func missileSeekerDisplayName(s acmiSample) string {
-	if state, ok := missileSeekerStateForSample(s); ok {
-		switch state.Mode {
-		case projectiles.SeekerModeSearch:
-			return "SRC"
-		case projectiles.SeekerModeTrack:
-			return "TRK"
-		}
+func missileSeekerDisplayName(state projectiles.SeekerState) string {
+	switch state.Mode {
+	case projectiles.SeekerModeSearch:
+		return "SRC"
+	case projectiles.SeekerModeTrack:
+		return "TRK"
 	}
 	return "N/A"
 }
 
-// missileSeekerProperties maps only validated in-flight WeaponSync seeker
-// evidence. Every property is emitted each frame so a missing or unknown block
-// clears values from the previous frame. A target object and body-relative
-// angles are intentionally omitted because WeaponSync carries neither.
-func missileSeekerProperties(tr *track, s acmiSample) []string {
+// Clear missing native states on every frame. Object links are inferred
+// separately because the seeker block supplies coordinates, not a target UID.
+func seekerStateProperties(tr *track, state projectiles.SeekerState, ok bool) []string {
 	values := [14]string{
 		"WT_SeekerKind=",
 		"WT_SeekerState=",
@@ -41,11 +37,10 @@ func missileSeekerProperties(tr *track, s acmiSample) []string {
 		"RadarMode=0",
 	}
 
-	state, ok := missileSeekerStateForSample(s)
 	if !ok {
 		return values[:14]
 	}
-	values[0] = "WT_SeekerKind=" + string(state.Kind)
+	values[0] = "WT_SeekerKind=" + string(missileSeekerKind(tr, state.Kind))
 	values[1] = "WT_SeekerState=" + string(state.Mode)
 	values[2] = "WT_SeekerSource=WeaponSync"
 	values[3] = "WT_SeekerBits=" + strconv.FormatUint(uint64(state.BitLength), 10)
@@ -78,6 +73,14 @@ func missileSeekerProperties(tr *track, s acmiSample) []string {
 		}
 	}
 	return values[:14]
+}
+
+func missileSeekerKind(tr *track, kind projectiles.SeekerKind) projectiles.SeekerKind {
+	if kind == projectiles.SeekerKindOptical && tr != nil && tr.projectileSource != nil &&
+		tr.projectileSource.WeaponRef>>16 == missileNameArmamentTriggerAAM {
+		return projectiles.SeekerKindIR
+	}
+	return kind
 }
 
 func missileSeekerStateForSample(s acmiSample) (projectiles.SeekerState, bool) {

@@ -35,6 +35,10 @@ type Projectile struct {
 	// OwnerWeapons is the bounded ammunition snapshot decoded from the exact
 	// owner's aircraft construction before this release, never from proximity.
 	OwnerWeapons []groundmeta.StorageWeapon
+	// OwnerLoadout is the immutable aircraft loadout snapshot decoded from the
+	// exact owner's construction at this release. Nil when no decoded loadout
+	// was available or the weapon does not consume it.
+	OwnerLoadout *groundmeta.AircraftLoadout
 	SpawnSample  Sample
 	EndTime      uint32
 	HasEnd       bool
@@ -66,22 +70,24 @@ type MetadataParser struct {
 	Tracks  map[uint64]*Projectile
 	History map[uint64][]*Projectile
 
-	maps         ecsp.ComponentHashMaps
-	ecs          *ecsp.PacketECSParser
-	reserved     bool
-	ownerUIDs    map[uint64]uint64
-	ownerWeapons map[uint64][]groundmeta.StorageWeapon
+	maps          ecsp.ComponentHashMaps
+	ecs           *ecsp.PacketECSParser
+	reserved      bool
+	ownerUIDs     map[uint64]uint64
+	ownerWeapons  map[uint64][]groundmeta.StorageWeapon
+	ownerLoadouts map[uint64]*groundmeta.AircraftLoadout
 }
 
 func NewMetadataParser(maps ecsp.ComponentHashMaps, reserved bool) *MetadataParser {
 	return &MetadataParser{
-		Tracks:       make(map[uint64]*Projectile),
-		History:      make(map[uint64][]*Projectile),
-		maps:         maps,
-		ecs:          ecsp.NewPacketECSParser(maps),
-		reserved:     reserved,
-		ownerUIDs:    make(map[uint64]uint64),
-		ownerWeapons: make(map[uint64][]groundmeta.StorageWeapon),
+		Tracks:        make(map[uint64]*Projectile),
+		History:       make(map[uint64][]*Projectile),
+		maps:          maps,
+		ecs:           ecsp.NewPacketECSParser(maps),
+		reserved:      reserved,
+		ownerUIDs:     make(map[uint64]uint64),
+		ownerWeapons:  make(map[uint64][]groundmeta.StorageWeapon),
+		ownerLoadouts: make(map[uint64]*groundmeta.AircraftLoadout),
 	}
 }
 
@@ -138,6 +144,9 @@ func (p *MetadataParser) ensureState() {
 	}
 	if p.ownerWeapons == nil {
 		p.ownerWeapons = make(map[uint64][]groundmeta.StorageWeapon)
+	}
+	if p.ownerLoadouts == nil {
+		p.ownerLoadouts = make(map[uint64]*groundmeta.AircraftLoadout)
 	}
 }
 
@@ -224,6 +233,7 @@ func (p *MetadataParser) parseConstruction(eid uint64, block []byte, time uint32
 	// An exact EID reconstructed without a usable storage cannot inherit an
 	// earlier construction's ammunition.
 	delete(p.ownerWeapons, eid)
+	delete(p.ownerLoadouts, eid)
 	r := danet.NewBitReader(block)
 	template, err := p.ecs.ParseECSTemplate(r)
 	if err != nil {
@@ -293,6 +303,11 @@ func (p *MetadataParser) parseConstruction(eid uint64, block []byte, time uint32
 			if storage, ok := value.(ecsp.UnitStorage); ok {
 				if weapons, err := groundmeta.UnitStorageWeapons(storage.Raw); err == nil {
 					p.ownerWeapons[eid] = weapons
+				}
+				// Loadout decoding is independent: a failure keeps the arms
+				// path and leaves no loadout for this construction.
+				if loadout, err := groundmeta.UnitStorageLoadout(storage.Raw); err == nil {
+					p.ownerLoadouts[eid] = loadout
 				}
 			}
 		}
@@ -466,6 +481,11 @@ func (p *MetadataParser) readProjectileConstruction(eid uint64, r *danet.BitRead
 	if projectileUsesOwnerWeapons(weaponRef, projectileKind) {
 		projectile.OwnerWeapons = append([]groundmeta.StorageWeapon(nil), p.ownerWeapons[ownerEID]...)
 	}
+	if projectileUsesOwnerLoadout(weaponRef, projectileKind) {
+		// The loadout pointer is treated as immutable, so replacing or
+		// destroying the owner only drops the map entry for later releases.
+		projectile.OwnerLoadout = p.ownerLoadouts[ownerEID]
+	}
 	if parentUID, ok := p.ownerUIDs[ownerEID]; ok {
 		projectile.ParentUID = parentUID
 		projectile.HasParent = true
@@ -490,6 +510,20 @@ func projectileUsesOwnerWeapons(weaponRef uint32, kind string) bool {
 		return true
 	case 7, 8: // AGM and AAM; a proven Bomb component stays a bomb
 		return kind != projectileKindBomb
+	default:
+		return false
+	}
+}
+
+// projectileUsesOwnerLoadout selects weapons whose model lookup depends on
+// the owner's selected loadout: air-to-air (8) and air-to-ground (7) missiles.
+func projectileUsesOwnerLoadout(weaponRef uint32, kind string) bool {
+	if kind == projectileKindBomb {
+		return false
+	}
+	switch weaponRef >> 16 {
+	case 7, 8:
+		return true
 	default:
 		return false
 	}
@@ -547,6 +581,7 @@ func (p *MetadataParser) parseDestruction(payload []byte, time uint32) error {
 			return fmt.Errorf("reading destruction %d EID: %w", i, err)
 		}
 		delete(p.ownerWeapons, eid)
+		delete(p.ownerLoadouts, eid)
 		instances := p.History[eid]
 		for i := len(instances) - 1; i >= 0; i-- {
 			if !instances[i].HasEnd {

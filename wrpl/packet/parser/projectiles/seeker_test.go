@@ -11,6 +11,58 @@ func newSeekerBits(length int) []byte {
 	return make([]byte, (length+7)/8)
 }
 
+func TestSeekerLayoutWithValidatedLOS(t *testing.T) {
+	for _, tt := range []struct {
+		length, offset        int
+		family, header, flags byte
+		want                  SeekerKind
+	}{
+		{277, 51, 0, 4, 0x20, SeekerKindOptical},
+		{373, 51, 0, 4, 0x20, SeekerKindOptical},
+		{285, 59, 0, 4, 0x80, SeekerKindOptical},
+		{381, 59, 0, 4, 0x80, SeekerKindOptical},
+		{567, 341, 0, 4, 0x60, SeekerKindOptical},
+		{663, 341, 0, 4, 0x60, SeekerKindOptical},
+		{575, 341, 0, 5, 0x60, SeekerKindOptical},
+		{575, 349, 0, 5, 0x60, SeekerKindOptical},
+		{583, 349, 0, 4, 0x80, SeekerKindOptical},
+		{671, 349, 0, 4, 0x60, SeekerKindOptical},
+		{599, 373, 0, 3, 0, SeekerKindOptical},
+		{607, 381, 0, 3, 0, SeekerKindOptical},
+		{311, 44, 3, 0, 0, SeekerKindRadar},
+		{312, 45, 3, 0, 0, SeekerKindRadar},
+		{343, 76, 3, 0, 0, SeekerKindRadar},
+		{601, 334, 3, 0, 0, SeekerKindRadar},
+		{633, 366, 3, 0, 0, SeekerKindRadar},
+	} {
+		raw := newSeekerBits(tt.length)
+		raw[0], raw[1], raw[2] = tt.family, tt.header, tt.flags
+		m := RawMotion{Complete: true, HasTail: true, HasSeekerBlock: true, SeekerBitLength: uint16(tt.length), SeekerRawBits: raw}
+		if s, ok := m.SeekerState(); !ok || s.Kind != SeekerKindUnknown || s.HasLineOfSight {
+			t.Fatalf("accepted zero vector at %d/%d: %+v", tt.length, tt.offset, s)
+		}
+		putSeekerInt16(raw, tt.offset, 32767)
+		s, ok := m.SeekerState()
+		if !ok || s.Kind != tt.want || !s.HasLineOfSight || s.Mode != SeekerModeUnknown || s.HasRange || s.HasTargetEstimate ||
+			(tt.want == SeekerKindOptical && int(s.OpticalLOSOffset) != tt.offset) {
+			t.Fatalf("layout %d/%d: %+v", tt.length, tt.offset, s)
+		}
+	}
+}
+
+func TestUnknownSeekerHeadersStayUnknown(t *testing.T) {
+	for _, n := range []int{0, 16, 575, 601} {
+		raw := newSeekerBits(n)
+		if n >= 575 {
+			putSeekerInt16(raw, n-226, 32767)
+		}
+		m := RawMotion{Complete: true, HasTail: true, HasSeekerBlock: true, SeekerBitLength: uint16(n), SeekerRawBits: raw}
+		if s, ok := m.SeekerState(); !ok || s.Kind != SeekerKindUnknown || s.HasLineOfSight {
+			t.Fatalf("unknown layout %d: %+v", n, s)
+		}
+	}
+}
+
 // putSeekerLEBits uses the seeker wire convention: each byte is MSB first and
 // successive bytes are little-endian.
 func putSeekerLEBits(raw []byte, offset, width int, value uint64) {

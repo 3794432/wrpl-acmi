@@ -8,6 +8,11 @@ import (
 	"github.com/maxsupermanhd/wrpl-inspector/v3/wrpl/packet/parser/projectiles"
 )
 
+func missileSeekerProperties(tr *track, s acmiSample) []string {
+	state, ok := missileSeekerStateForSample(s)
+	return seekerStateProperties(tr, state, ok)
+}
+
 func seekerACMITestBits(length int) []byte {
 	return make([]byte, (length+7)/8)
 }
@@ -141,6 +146,20 @@ func TestMissileSeekerRadarTransitionUsesShiftedFields(t *testing.T) {
 	} {
 		if props[key] != want {
 			t.Fatalf("%s = %q, want %q in %v", key, props[key], want, props)
+		}
+	}
+}
+
+func TestOpticalSeekerClassificationRequiresWeaponRole(t *testing.T) {
+	raw := seekerACMITestBits(575)
+	raw[1], raw[2] = 5, 0x60
+	seekerACMITestPutLE(raw, 349, 16, 32767)
+	sample := seekerACMITestSample(&projectiles.RawMotion{Complete: true, HasTail: true, HasSeekerBlock: true, SeekerBitLength: 575, SeekerRawBits: raw})
+	for role, want := range map[uint32]string{missileNameArmamentTriggerAAM: "IR", missileNameArmamentTriggerAGM: "Optical", 0: "Optical"} {
+		tr := &track{projectileSource: &projectiles.Projectile{WeaponRef: role << 16}}
+		props := seekerACMITestProps(t, missileSeekerProperties(tr, sample))
+		if props["WT_SeekerKind"] != want || props["WT_SeekerState"] != "Unknown" || props["LockedTargetMode"] != "0" || props["RadarMode"] != "0" {
+			t.Fatalf("role %d: %v", role, props)
 		}
 	}
 }

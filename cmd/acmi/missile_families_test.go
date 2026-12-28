@@ -49,6 +49,47 @@ func TestMissileFamilyCollapsesVariantsWithoutInventingOne(t *testing.T) {
 	}
 }
 
+func TestOpticalLayoutNarrowsOnlyConsistentAAMVariants(t *testing.T) {
+	table, err := loadMissileModels("embedded")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sample := func(n int, time uint32) acmiSample {
+		raw := seekerACMITestBits(n)
+		raw[1], raw[2] = 4, 0x60
+		if n == 277 {
+			raw[2] = 0x20
+		}
+		seekerACMITestPutLE(raw, n-226, 16, 32767)
+		s := seekerACMITestSample(&projectiles.RawMotion{Complete: true, HasTail: true, HasSeekerBlock: true, SeekerBitLength: uint16(n), SeekerRawBits: raw})
+		s.t = time
+		return s
+	}
+	for _, tt := range []struct {
+		first, second int
+		time          uint32
+		want          string
+	}{
+		{277, 277, 200, "AIM-9M"},
+		{567, 567, 200, "AIM-9X"},
+		{575, 575, 200, "AIM-9X-2"},
+		{575, 575, 100, "AIM-9"},
+		{575, 567, 200, "AIM-9"},
+	} {
+		tr := familyTestTrack("us_aim9m_sidewinder", "us_aim9x_sidewinder", "us_aim9x_block_2_sidewinder")
+		tr.projectileSource.Template = "rocket"
+		tr.samples = []acmiSample{sample(tt.first, 100), sample(tt.second, tt.time)}
+		tracks := []*track{tr}
+		applyMissileModelNames(tracks, nil)
+		applyMissileModelAssociations(tracks, table)
+		applyMissileFamilyNames(tracks, table)
+		info := tr.missileModel
+		if tr.name != tt.want || info.InternalName != "" || info.Confidence != "Inferred" || strings.HasSuffix(info.Source, "+IRLayout") != (tt.want != "AIM-9") {
+			t.Fatalf("%+v => %q, %+v", tt, tr.name, info)
+		}
+	}
+}
+
 func TestMissileFamilySeekerSeparatesAirToAirFamilies(t *testing.T) {
 	table, err := loadMissileModels("embedded")
 	if err != nil {

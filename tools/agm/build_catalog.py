@@ -21,7 +21,7 @@ import sys
 import time
 import urllib.request
 
-COMMIT = 'f7952e4291e9fd7b6fe38e84020dddef925c3457'
+COMMIT = '3acfb7c4b6c7b0ca2b7b62928819c5145e095081'
 BASE = f'https://raw.githubusercontent.com/gszabi99/War-Thunder-Datamine/{COMMIT}/'
 LANG = 'lang.vromfs.bin_u/lang/units_weaponry.csv'
 
@@ -99,6 +99,14 @@ def weapon_rows(path, data, names, role='AGM'):
 
 def aam_radar_source(data):
     seekers = [o['radarSeeker'] for o in walk(data) if isinstance(o.get('radarSeeker'), dict)]
+    # 2.63 stores the inverse flag. An explicit false here identifies ARH.
+    if any('semiActive' in s for s in seekers):
+        for value, kind in ((True, 'SARH'), (False, 'ARH')):
+            active = not value
+            if all(s.get('semiActive') is value and s.get('active', active) is active
+                   for s in seekers):
+                return f', radarSeeker.semiActive={str(value).lower()} ({kind})'
+        return ''
     if seekers and all(s.get('active') is True for s in seekers):
         return ', radarSeeker.active=true'
     # The established AAM asset convention defaults an omitted active bool
@@ -154,6 +162,20 @@ def main():
         entry = {'model': model, 'internal_name': bullet,
                  'confidence': 'confirmed',
                  'source': f'Datamine {COMMIT} {path} blob={entries[path]}; {guidance_source}; {label_source}'}
+        if args.role == 'AAM' and guidance == 'optical':
+            profiles = set()
+            for obj in walk(data):
+                if obj.get('bulletName') != bullet or obj.get('guidanceType') != 'optical':
+                    continue
+                g = obj.get('guidance', {})
+                if 'opticalSeeker' not in g or g.get('inertialGuidance', {}).get('gnss'):
+                    continue
+                if g.get('inertialNavigation'):
+                    profiles.add('IOG+DL' if g.get('inertialGuidance', {}).get('datalink') else 'IOG')
+                else:
+                    profiles.add('direct')
+            if len(profiles) == 1:
+                entry['ir_navigation'] = profiles.pop()
         if args.role == 'AGM':
             entry['role'] = 'AGM'
         aliases.setdefault(key, []).append(entry)
@@ -170,6 +192,14 @@ def main():
         identities = {(v['model'], v['internal_name']) for v in values}
         if len(identities) == 1:
             result[key] = sorted(values, key=lambda v: v['source'])[0]
+    # Earlier replays used "pyton" for the Python 3 and 4 launchers.
+    if args.role == 'AAM':
+        for key, entry in list(result.items()):
+            if entry['internal_name'] in ('il_python_3', 'il_python_4'):
+                legacy = key.replace('il_python_', 'il_pyton_')
+                if legacy not in aliases:
+                    result[legacy] = entry
+        result = dict(sorted(result.items()))
     out = {'schema': 1, 'generated_from': [f'War-Thunder-Datamine@{COMMIT}',
             f'tools/agm/build_catalog.py --role {args.role}; all pinned rocketguns; explicit guided fields and English CSV'],
            'aliases': result, 'replays': {}}

@@ -494,6 +494,34 @@ try {
     Assert-TreeUnchanged $terrainRoot $beforeWrapper 'wrapper ValidateOnly changed the tree'
     Write-TestLog 'PASS Set-Tacview-Terrain-Format.ps1 ValidateOnly path'
 
+    foreach ($profile in @('1.9.4', '1.9.5')) {
+        $upgrade = New-Fixture (Join-Path $runtimeRoot "upgrade-$profile")
+        Invoke-Set $upgrade '1.9.4' | Out-Null
+        Invoke-Set $upgrade '1.9.5' | Out-Null
+        $live = Join-Path $upgrade 'air_alpha\CustomHeightmapList.xml'
+        $backup = Join-Path $upgrade 'air_alpha\CustomHeightmapList.native195'
+        $previous = [IO.File]::ReadAllBytes($backup)
+        New-NativeXml $live 'air_alpha' 2
+        $newHash = Get-Sha256Hex $live
+        $installFile = Join-Path $upgrade 'WarThunderMaps.install.json'
+        $install = Get-Content -LiteralPath $installFile -Raw -Encoding UTF8 | ConvertFrom-Json
+        $install.maps[0].xml_sha256 = $newHash
+        [IO.File]::WriteAllText($installFile, ($install | ConvertTo-Json -Depth 8), $utf8)
+        [IO.File]::AppendAllText($backup, 'unowned')
+        $rejected = $false
+        try { Invoke-Set $upgrade $profile | Out-Null } catch { $rejected = $_.Exception.Message -like '*backup mismatch*' }
+        Assert-Condition $rejected 'unverified stale backup was accepted'
+        [IO.File]::WriteAllBytes($backup, $previous)
+        $snapshot = Get-TreeSnapshot $upgrade
+        Invoke-Set $upgrade $profile -ValidateOnly | Out-Null
+        Assert-TreeUnchanged $upgrade $snapshot 'upgrade validation changed files'
+        Invoke-Set $upgrade $profile | Out-Null
+        Assert-Equal (Get-Sha256Hex $backup) $newHash "stale backup after $profile upgrade"
+        Invoke-Set $upgrade '1.9.5' | Out-Null
+        Assert-Equal (Get-Sha256Hex $live) $newHash 'restored outdated XML after upgrade'
+    }
+    Write-TestLog 'PASS verified backup refresh after reinstall and rejection of modified backups'
+
     $oddFixture = Join-Path $runtimeRoot 'odd'
     $oddRoot = New-Fixture $oddFixture
     $oddPath = Join-Path (Join-Path $oddRoot 'air_alpha') 'air_alpha.data'

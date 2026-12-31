@@ -265,7 +265,7 @@ function Test-TerrainAllowedXmlId {
 }
 
 function Get-TerrainMapRecord {
-    param([object]$ManifestItem, [string]$TerrainRoot, [string]$ManifestPath)
+    param([object]$ManifestItem, [string]$TerrainRoot, [string]$ManifestPath, [hashtable]$PreviousHashes)
     $id = [string](Get-TerrainProperty $ManifestItem 'id')
     Assert-TerrainMapId $id
     $dataFile = [string](Get-TerrainProperty $ManifestItem 'data_file')
@@ -295,8 +295,14 @@ function Get-TerrainMapRecord {
     $nativeSource = if (Test-Path -LiteralPath $xmlPath -PathType Leaf) { $xmlPath } elseif (Test-Path -LiteralPath $nativePath -PathType Leaf) { $nativePath } else { $null }
     if ($null -eq $nativeSource) { throw "No native XML or $($script:TerrainNativeName) for $id" }
     if ((Get-TerrainSha256 $nativeSource) -cne $xmlSha) { throw "Native XML SHA256 mismatch for $id" }
+    $backupSha = $xmlSha
     if ((Test-Path -LiteralPath $xmlPath -PathType Leaf) -and (Test-Path -LiteralPath $nativePath -PathType Leaf)) {
-        if ((Get-TerrainSha256 $nativePath) -cne $xmlSha) { throw "Native XML backup mismatch for $id" }
+        # Reinstalling can change the bounds of a restored 1.9.5 XML. The
+        # previous format state must still authenticate the old backup.
+        $backupSha = Get-TerrainSha256 $nativePath
+        if ($backupSha -cne $xmlSha -and $backupSha -cne $PreviousHashes[$id]) {
+            throw "Native XML backup mismatch for $id"
+        }
     }
     $document = Read-TerrainXml $nativeSource "Native terrain XML $id"
     $node = Get-TerrainHeightmapNode $document $nativeSource
@@ -332,6 +338,7 @@ function Get-TerrainMapRecord {
         CanonicalBytes = $bytes
         CanonicalSha256 = $sha
         XmlSha256 = $xmlSha
+        BackupSha256 = $backupSha
         XmlPath = $xmlPath
         NativePath = $nativePath
         NativeSource = $nativeSource
@@ -340,6 +347,25 @@ function Get-TerrainMapRecord {
         XmlId = $xmlId
         Width = $width
         Height = $height
+    }
+}
+
+function Update-TerrainNativeBackup {
+    param([object]$Record)
+    if ($Record.BackupSha256 -ceq $Record.XmlSha256) { return }
+    $temp = $Record.NativePath + '.' + [Guid]::NewGuid().ToString('N') + '.tmp'
+    $old = $temp + '.bak'
+    try {
+        [IO.File]::Copy($Record.XmlPath, $temp, $false)
+        Test-TerrainReparsePoint $Record.NativePath 'Native XML backup'
+        if ((Get-TerrainSha256 $temp) -cne $Record.XmlSha256 -or (Get-TerrainSha256 $Record.NativePath) -cne $Record.BackupSha256) {
+            throw "Terrain XML changed during upgrade: $($Record.NativePath)"
+        }
+        [IO.File]::Replace($temp, $Record.NativePath, $old, $true)
+        [IO.File]::Delete($old)
+    }
+    finally {
+        if (Test-Path -LiteralPath $temp -PathType Leaf) { [IO.File]::Delete($temp) }
     }
 }
 
@@ -375,16 +401,20 @@ function Get-TerrainContext {
     foreach ($id in $requested) {
         if (-not $all.ContainsKey($id)) { throw "Map is not owned by the install manifest: $id" }
     }
+    $statePath = Join-Path $rootFull $script:TerrainStateName
+    $state = Read-TerrainState $statePath
+    $previousHashes = @{}
+    if ($null -ne $state -and $state.profile -ceq '1.9.5') {
+        $previousHashes = Get-TerrainNativeHashes $state
+    }
     $records = @{}
     foreach ($id in ($requested | Sort-Object)) {
-        $records[$id] = Get-TerrainMapRecord $all[$id] $rootFull $manifestPath
+        $records[$id] = Get-TerrainMapRecord $all[$id] $rootFull $manifestPath $previousHashes
     }
-    $statePath = Join-Path $rootFull $script:TerrainStateName
     $cacheDir = Join-Path $rootFull '_uint16'
     $cachePath = Join-Path $cacheDir 'cache.json'
     Assert-TerrainDirectory $cacheDir 'Terrain output cache directory'
     if (Test-Path -LiteralPath $cachePath) { Test-TerrainReparsePoint $cachePath 'Terrain cache file' }
-    $state = Read-TerrainState $statePath
     $cache = Read-TerrainCache $cachePath
     $rootXml = Join-Path $parent.FullName $script:TerrainXmlName
     if (Test-Path -LiteralPath $rootXml) { Test-TerrainReparsePoint $rootXml 'Terrain aggregate XML' }
@@ -718,6 +748,7 @@ function Invoke-TerrainProfile194 {
             $record = $Context.Maps[$id]
             if (-not (Test-Path -LiteralPath $record.XmlPath -PathType Leaf)) { continue }
             if (Test-Path -LiteralPath $record.NativePath -PathType Leaf) {
+                Update-TerrainNativeBackup $record
                 if ((Get-TerrainSha256 $record.NativePath) -cne $record.XmlSha256 -or (Get-TerrainSha256 $record.XmlPath) -cne $record.XmlSha256) {
                     throw "Native XML collision for $id"
                 }
@@ -793,7 +824,7 @@ function Invoke-TerrainProfile195 {
         if ((Test-Path -LiteralPath $record.XmlPath -PathType Leaf) -and (Get-TerrainSha256 $record.XmlPath) -cne $record.XmlSha256) {
             throw "Foreign or modified terrain XML collides with $id"
         }
-        if ((Test-Path -LiteralPath $record.NativePath -PathType Leaf) -and (Get-TerrainSha256 $record.NativePath) -cne $record.XmlSha256) {
+        if ((Test-Path -LiteralPath $record.NativePath -PathType Leaf) -and (Get-TerrainSha256 $record.NativePath) -cne $record.BackupSha256) {
             throw "Native XML hash does not match install manifest for $id"
         }
     }
@@ -802,7 +833,8 @@ function Invoke-TerrainProfile195 {
 
     $stateWasTarget = $null -ne $Context.State -and [string](Get-TerrainProperty $Context.State 'profile') -ceq '1.9.5'
     $needsXml = @($Context.RequestedIds | Where-Object { -not (Test-Path -LiteralPath $Context.Maps[$_].XmlPath -PathType Leaf) })
-    if (-not $rootChanged -and $stateWasTarget -and $needsXml.Count -eq 0) {
+    $refresh = @($Context.RequestedIds | Where-Object { $Context.Maps[$_].BackupSha256 -cne $Context.Maps[$_].XmlSha256 })
+    if (-not $rootChanged -and $stateWasTarget -and $needsXml.Count -eq 0 -and $refresh.Count -eq 0) {
         return [pscustomobject]@{ Changed = $false; RootChanged = $false; Converted = 0; Reused = 0; Validated = $false }
     }
 
@@ -817,6 +849,7 @@ function Invoke-TerrainProfile195 {
             Write-TerrainXmlAtomic $document $Context.RootXml
             $wroteRoot = $true
         }
+        foreach ($id in $refresh) { Update-TerrainNativeBackup $Context.Maps[$id] }
         foreach ($id in $needsXml) {
             $record = $Context.Maps[$id]
             Copy-TerrainFileAtomic $record.NativePath $record.XmlPath

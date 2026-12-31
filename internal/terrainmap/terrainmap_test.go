@@ -2,13 +2,39 @@ package terrainmap
 
 import "testing"
 
-func TestCatalogHas71ActualMaps(t *testing.T) {
+func TestCatalogHas88ActualMaps(t *testing.T) {
 	ids := KnownIDs()
-	if len(ids) != 71 {
-		t.Fatalf("catalog size = %d, want 71", len(ids))
+	if len(ids) != 88 {
+		t.Fatalf("catalog size = %d, want 88", len(ids))
 	}
 	if !IsKnown("air_grand_canyon") || IsKnown("air_race_africa_canyon") {
 		t.Fatal("catalog must include air_grand_canyon and exclude the missing race map")
+	}
+}
+
+func TestAirMissionAtlasFallbacks(t *testing.T) {
+	for _, id := range []string{
+		"air_northern_islands", "avg_abandoned_factory", "avg_abandoned_town",
+		"avg_american_valley", "avg_eastern_europe", "avg_finland",
+		"avg_korea_lake", "avg_northern_india", "avg_poland",
+		"avg_port_novorossiysk", "avg_rheinland", "avg_snow_alps",
+		"avg_tunisia_desert", "avg_volokolamsk", "avn_aleutian_islands",
+		"avn_norway_islands", "avn_peleliu",
+	} {
+		got, err := ResolveReplay("levels/"+id+".bin", "missions/x;location/"+id)
+		if err != nil || got != id {
+			t.Errorf("ResolveReplay(%q) = %q, %v", id, got, err)
+		}
+		profile, registered := GeographicReference(id)
+		if _, _, placed := AtlasReference(id); !registered || profile.Enabled || !placed {
+			t.Errorf("%s needs an explicit Atlas fallback", id)
+		}
+	}
+	// Aircraft spawns in a mixed battle alone do not qualify a level.
+	for _, id := range []string{"avg_mozdok", "avg_normandy"} {
+		if _, err := ResolveReplay("levels/"+id+".bin", "missions/x;location/"+id); err == nil {
+			t.Errorf("unexpected mixed-battle level %s", id)
+		}
 	}
 }
 

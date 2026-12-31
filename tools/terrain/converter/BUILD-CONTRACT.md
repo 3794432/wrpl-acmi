@@ -29,8 +29,10 @@ and `1.9.5`.
 `-validate-only` checks inputs with no destination changes. It does not convert
 all maps or prove full conversion succeeds. `-convert-only` creates the converted
 cache without installing. `-source <dir>` is a manual existing-converted-source
-override and bypasses automatic game reading. The known catalogue remains 71
-maps; this installer change adds no runway geometry.
+override and bypasses automatic game reading. The known catalogue now covers 88
+maps; this installer change adds no runway geometry, and the 17 newly added maps
+have unreviewed runway entries. Update both executables and reconvert the added
+maps from the local game; existing map coordinates are unchanged.
 
 The root `build.ps1` builds this self-contained installer by default. It fetches
 hash-pinned open-source runtime and wheel artifacts at **build time**, never game
@@ -65,10 +67,11 @@ the standalone EXE build is a separate build-time operation.
 
 ## Build a manual converted source
 
-The authoritative package membership is `../AtlasReferences.json`: currently 71
-IDs, including `avg_egypt_sinai`, `avn_japan`, and `avg_red_desert` and excluding the unavailable
-`air_race_africa_canyon`. Catalog and batch results are checked against that
-file; omissions or extra IDs fail the build.
+The authoritative package membership is `../AtlasReferences.json`: currently 88
+IDs, including `avg_egypt_sinai`, `avn_japan`, and `avg_red_desert`, plus the 17
+newly added maps, while excluding the unavailable `air_race_africa_canyon`.
+Catalog and batch results are checked against that file; omissions or extra IDs
+fail the build.
 
 ```powershell
 ..\build-terrain.ps1 `
@@ -82,7 +85,7 @@ Optional parameters are `-Resolution` (default 4096, range 2-8192),
 `-TimeoutSeconds` (default 1200), `-Resume`, `-SkipVerify`, and
 `-ValidateOnly`. It performs no installation into Tacview AppData.
 
-The wrapper validates all 71 sources/configs, builds `catalog.json`, converts
+The wrapper validates all 88 sources/configs, builds `catalog.json`, converts
 serially through one worker per map, writes `summary.json`, runs the independent
 verifier by default, and creates `terrain-build.json`. Each worker installs a
 2 GiB Windows Job object limit before importing NumPy. `-Resume` reuses only a
@@ -121,7 +124,7 @@ applies the selected geographic or Atlas placement later.
 `avg_egypt_sinai` must finish as `render_mesh_hm2_overlay`: no lmap ray tracer,
 `render_mesh` as the base surface, a positive HM2 overlay contribution, and
 both HM2 and FRT blocks present. Finalization checks this mode, all raster
-hashes and sizes, exact 71-map directory membership, the complete manifest,
+hashes and sizes, exact 88-map directory membership, the complete manifest,
 zero-origin XML, and the copied reference hashes. It rejects extra or missing
 maps.
 
@@ -132,19 +135,19 @@ Run from this directory or pass absolute script paths.
 ```powershell
 # Catalog only
 python -B catalog.py --client '<game>' --datamine '<datamine>' `
-  --targets ..\AtlasReferences.json --expected-targets 71 `
+  --targets ..\AtlasReferences.json --expected-targets 88 `
   --output '<output>\catalog.json' --air-only
 
 # Conversion only
 python -B batch.py --catalog '<output>\catalog.json' `
-  --references ..\AtlasReferences.json --expected-targets 71 `
+  --references ..\AtlasReferences.json --expected-targets 88 `
   --output '<output>' --resolution 4096 --timeout 1200
 
 # Summary, verification, and strict finalization
 python -B summarize.py --root '<output>' --catalog '<output>\catalog.json'
 python -B verify_outputs.py --root '<output>' --catalog '<output>\catalog.json'
 python -B finalize.py --root '<output>' --references ..\AtlasReferences.json `
-  --catalog '<output>\catalog.json' --expected-count 71 `
+  --catalog '<output>\catalog.json' --expected-count 88 `
   --special avg_egypt_sinai=render_mesh_hm2_overlay
 ```
 
@@ -178,6 +181,6 @@ War Thunder and its assets belong to Gaijin Entertainment. This project is not
 affiliated with or endorsed by Gaijin. No game binary or level configuration is
 distributed here.
 
-The wrapper derives target count from `AtlasReferences.json` (bounded to 1-128 maps). Japanese Port and Red Desert are explicit tournament targets despite their `avn_`/`avg_` prefixes. Their pinned level configs define the full 65536 m square; the HM2 patch in Red Desert covers only 4096 m square and must be overlaid on the full terrain.
+The wrapper derives target count from `AtlasReferences.json` (bounded to 1-128 maps). Japanese Port and Red Desert are explicit tournament targets despite their `avn_`/`avg_` prefixes. Their pinned level configs define the full 65536 m square; the HM2 patch in Red Desert covers only 4096 m square and must be overlaid on the full terrain. The 17 newly added maps are explicit targets as well; all use Atlas fallback, require conversion from the local game with both executables updated together, and leave existing map coordinates unchanged.
 
 Map conversion caches and logs are retained, including after installation. At completion the program prints the map-cache directory and a reminder to remove it manually when no longer needed. Removing it requires conversion again for a later installation. No automatic cache cleanup is performed.

@@ -681,6 +681,125 @@
       "confidence": "unresolved",
       "method": "Atlas technical placement; no geographic estimate",
       "source": "https://github.com/gszabi99/War-Thunder-Datamine/blob/f7952e4291e9fd7b6fe38e84020dddef925c3457/aces.vromfs.bin_u/levels/avg_red_desert.blkx"
+    },
+    "air_northern_islands": {
+      "enabled": false,
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "source": "https://github.com/gszabi99/War-Thunder-Datamine/blob/0379631ffca6dad091cd7c4a1aed5a8d8c5b2fac/aces.vromfs.bin_u/levels/air_northern_islands.blkx"
+    },
+    "avg_abandoned_factory": {
+      "enabled": false,
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "source": "https://github.com/gszabi99/War-Thunder-Datamine/blob/0379631ffca6dad091cd7c4a1aed5a8d8c5b2fac/aces.vromfs.bin_u/levels/avg_abandoned_factory.blkx"
+    },
+    "avg_abandoned_town": {
+      "enabled": false,
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "source": "https://github.com/gszabi99/War-Thunder-Datamine/blob/0379631ffca6dad091cd7c4a1aed5a8d8c5b2fac/aces.vromfs.bin_u/levels/avg_abandoned_town.blkx"
+    },
+    "avg_american_valley": {
+      "enabled": false,
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "source": "https://github.com/gszabi99/War-Thunder-Datamine/blob/0379631ffca6dad091cd7c4a1aed5a8d8c5b2fac/aces.vromfs.bin_u/levels/avg_american_valley.blkx"
+    },
+    "avg_eastern_europe": {
+      "enabled": false,
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "source": "https://github.com/gszabi99/War-Thunder-Datamine/blob/0379631ffca6dad091cd7c4a1aed5a8d8c5b2fac/aces.vromfs.bin_u/levels/avg_eastern_europe.blkx"
+    },
+    "avg_finland": {
+      "enabled": false,
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "source": "https://github.com/gszabi99/War-Thunder-Datamine/blob/0379631ffca6dad091cd7c4a1aed5a8d8c5b2fac/aces.vromfs.bin_u/levels/avg_finland.blkx"
+    },
+    "avg_korea_lake": {
+      "enabled": false,
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "source": "https://github.com/gszabi99/War-Thunder-Datamine/blob/0379631ffca6dad091cd7c4a1aed5a8d8c5b2fac/aces.vromfs.bin_u/levels/avg_korea_lake.blkx"
+    },
+    "avg_northern_india": {
+      "enabled": false,
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "source": "https://github.com/gszabi99/War-Thunder-Datamine/blob/0379631ffca6dad091cd7c4a1aed5a8d8c5b2fac/aces.vromfs.bin_u/levels/avg_northern_india.blkx"
+    },
+    "avg_poland": {
+      "enabled": false,
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "source": "https://github.com/gszabi99/War-Thunder-Datamine/blob/0379631ffca6dad091cd7c4a1aed5a8d8c5b2fac/aces.vromfs.bin_u/levels/avg_poland.blkx"
+    },
+    "avg_port_novorossiysk": {
+      "enabled": false,
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "source": "https://github.com/gszabi99/War-Thunder-Datamine/blob/0379631ffca6dad091cd7c4a1aed5a8d8c5b2fac/aces.vromfs.bin_u/levels/avg_port_novorossiysk.blkx"
+    },
+    "avg_rheinland": {
+      "enabled": false,
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "source": "https://github.com/gszabi99/War-Thunder-Datamine/blob/0379631ffca6dad091cd7c4a1aed5a8d8c5b2fac/aces.vromfs.bin_u/levels/avg_rheinland.blkx"
+    },
+    "avg_snow_alps": {
+      "enabled": false,
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "source": "https://github.com/gszabi99/War-Thunder-Datamine/blob/0379631ffca6dad091cd7c4a1aed5a8d8c5b2fac/aces.vromfs.bin_u/levels/avg_snow_alps.blkx"
+    },
+    "avg_tunisia_desert": {
+      "enabled": false,
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "source": "https://github.com/gszabi99/War-Thunder-Datamine/blob/0379631ffca6dad091cd7c4a1aed5a8d8c5b2fac/aces.vromfs.bin_u/levels/avg_tunisia_desert.blkx"
+    },
+    "avg_volokolamsk": {
+      "enabled": false,
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "source": "https://github.com/gszabi99/War-Thunder-Datamine/blob/0379631ffca6dad091cd7c4a1aed5a8d8c5b2fac/aces.vromfs.bin_u/levels/avg_volokolamsk.blkx"
+    },
+    "avn_aleutian_islands": {
+      "enabled": false,
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "source": "https://github.com/gszabi99/War-Thunder-Datamine/blob/0379631ffca6dad091cd7c4a1aed5a8d8c5b2fac/aces.vromfs.bin_u/levels/avn_aleutian_islands.blkx"
+    },
+    "avn_norway_islands": {
+      "enabled": false,
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "source": "https://github.com/gszabi99/War-Thunder-Datamine/blob/0379631ffca6dad091cd7c4a1aed5a8d8c5b2fac/aces.vromfs.bin_u/levels/avn_norway_islands.blkx"
+    },
+    "avn_peleliu": {
+      "enabled": false,
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "source": "https://github.com/gszabi99/War-Thunder-Datamine/blob/0379631ffca6dad091cd7c4a1aed5a8d8c5b2fac/aces.vromfs.bin_u/levels/avn_peleliu.blkx"
     }
   }
 }

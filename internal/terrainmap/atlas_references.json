@@ -69,5 +69,22 @@
   "zhengzhou": {"latitude": 60, "longitude": -20},
   "avg_egypt_sinai": {"latitude": 60, "longitude": 20},
   "avn_japan": {"latitude": 60, "longitude": 60},
-  "avg_red_desert": {"latitude": 60, "longitude": 100}
+  "avg_red_desert": {"latitude": 60, "longitude": 100},
+  "air_northern_islands": {"latitude": 60, "longitude": 140},
+  "avg_abandoned_factory": {"latitude": -60, "longitude": -160},
+  "avg_abandoned_town": {"latitude": -60, "longitude": -120},
+  "avg_american_valley": {"latitude": -60, "longitude": -80},
+  "avg_eastern_europe": {"latitude": -60, "longitude": -40},
+  "avg_finland": {"latitude": -60, "longitude": 0},
+  "avg_korea_lake": {"latitude": -60, "longitude": 40},
+  "avg_northern_india": {"latitude": -60, "longitude": 80},
+  "avg_poland": {"latitude": -60, "longitude": 120},
+  "avg_port_novorossiysk": {"latitude": -45, "longitude": -160},
+  "avg_rheinland": {"latitude": -45, "longitude": -120},
+  "avg_snow_alps": {"latitude": -45, "longitude": -80},
+  "avg_tunisia_desert": {"latitude": -45, "longitude": -40},
+  "avg_volokolamsk": {"latitude": -45, "longitude": 0},
+  "avn_aleutian_islands": {"latitude": -45, "longitude": 40},
+  "avn_norway_islands": {"latitude": -45, "longitude": 80},
+  "avn_peleliu": {"latitude": -45, "longitude": 120}
 }

@@ -49,7 +49,7 @@
 .\wrpl-terrain-installer.exe -game "C:\Games\War Thunder" -resolution 4096
 ```
 
-安装器从本机 `levels/*.bin` 读取地形，从 `aces.vromfs.bin` 读取配置。默认保持游戏资产只读，将 71 张已知地图转换到本地缓存，再安装到 `%APPDATA%\Tacview\Data\Terrain\Custom\WarThunderMaps`。本次变更不新增跑道几何。
+安装器从本机 `levels/*.bin` 读取地形，从 `aces.vromfs.bin` 读取配置。默认保持游戏资产只读，将 88 张已知地图转换到本地缓存，再安装到 `%APPDATA%\Tacview\Data\Terrain\Custom\WarThunderMaps`。本次变更不新增跑道几何，新增的 17 张地图登记为未审核跑道条目。
 
 | 安装器参数 | 说明 |
 | --- | --- |
@@ -82,7 +82,7 @@
 
 ## 坐标布局与兼容性
 
-两个程序默认使用 geographic 布局：14 张采用经审核的 WGS84 估算位置，57 张采用 Atlas 回退。Atlas 回退为技术显示位置。使用纯 Atlas 时，两侧应同时选择：
+两个程序默认使用 geographic 布局：88 张地图中，14 张采用经审核的 WGS84 估算位置，74 张采用 Atlas 回退。Atlas 回退为技术显示位置。使用纯 Atlas 时，两侧应同时选择：
 
 ```powershell
 .\wrpl-terrain-installer.exe -game "C:\Games\War Thunder" -atlas
@@ -91,7 +91,7 @@
 
 两侧布局或参考配置不同会导致轨迹与地形错位。安装后完全退出并重启 Tacview，再从原始 WRPL 重新导出既有 ACMI。导出器 `-alt` 只调整高度。
 
-71 张地图包括日本港口（`avn_japan`）和红色沙漠（`avg_red_desert`）。本次安装器变更不扩充跑道几何。安装器支持升级旧地形安装，包括 1.9.4 格式。格式选择失败表示安装未完成，应保留程序报告的日志。
+88 张地图包括日本港口（`avn_japan`）、红色沙漠（`avg_red_desert`）以及新增的 17 张地图，新增地图全部采用 Atlas 回退。本次安装器变更不扩充跑道几何，新增的 17 张地图登记为未审核跑道条目。需配套更新两个 EXE，并由新版安装器从本机游戏重新转换；已有地图坐标保持不变。安装器支持升级旧地形安装，包括 1.9.4 格式。格式选择失败表示安装未完成，应保留程序报告的日志。
 
 ## 发布命名
 

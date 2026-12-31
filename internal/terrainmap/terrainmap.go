@@ -28,7 +28,12 @@ bulge caribbean_islands dover_strait guadalcanal guam honolulu hurtgen iwo_jima
 khalkhin_gol korea korsun krymsk kursk malta midway moscow mozdok mozdok_winter
 norway peleliu port_moresby ruhr saipan sector_montmedy sicily spain
 stalingrad stalingrad_w tunisia wake_island zhengzhou
-avg_egypt_sinai avn_japan avg_red_desert`)
+avg_egypt_sinai avn_japan avg_red_desert
+air_northern_islands avg_abandoned_factory avg_abandoned_town avg_american_valley
+avg_eastern_europe avg_finland avg_korea_lake avg_northern_india
+avg_poland avg_port_novorossiysk avg_rheinland avg_snow_alps
+avg_tunisia_desert avg_volokolamsk avn_aleutian_islands avn_norway_islands
+avn_peleliu`)
 
 var (
 	known            = make(map[string]struct{}, len(knownIDs))

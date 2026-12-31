@@ -304,14 +304,19 @@ def _parse_landmesh(
     tex_map_sz, tex_indices_ofs, tex_cnt2 = struct.unpack_from(
         "<3i", payload, mesh_ofs + 16
     )
-    del tex_cnt, mat_cnt, vdata_cnt, mvd_hdr, tex_map_sz
+    del mat_cnt, vdata_cnt, mvd_hdr
     if tex_cnt2 < 0 or tex_cnt2 > 1_000_000:
         raise RenderMeshFormatError(f"LandMesh texCnt is {tex_cnt2}")
-    if tex_indices_ofs < 0x10:
+    # A texture-free mesh can store a null index pointer in a header-only
+    # name map. Its 16-byte header is still present before the MVD block.
+    if tex_cnt == tex_cnt2 == 0 and tex_map_sz == 0x10 and tex_indices_ofs == 0:
+        name_length = 0
+    elif tex_indices_ofs < 0x10:
         raise RenderMeshFormatError(
             f"LandMesh texIndicesOfs is {tex_indices_ofs}, below 0x10"
         )
-    name_length = tex_indices_ofs - 0x10
+    else:
+        name_length = tex_indices_ofs - 0x10
     position = mesh_ofs + 16 + 12 + 8
     _require_range(position, name_length, len(payload), "LandMesh name map")
     position += name_length

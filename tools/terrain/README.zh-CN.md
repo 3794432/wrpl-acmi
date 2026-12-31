@@ -2,7 +2,7 @@
 
 [English](README.md) · [项目说明](../../README.zh-CN.md) · [构建与发布](../../docs/standalone-build.zh-CN.md)
 
-独立安装器读取用户本机《战争雷霆》资产，转换 71 张已知地图，再安装到 Tacview。EXE 内含便携 CPython 和四个固定版本依赖，不含预生成的 `.data` 地形。游戏资产不提交到 Git，也不包含在新版安装器中。
+独立安装器读取用户本机《战争雷霆》资产，转换 88 张已知地图，再安装到 Tacview。EXE 内含便携 CPython 和四个固定版本依赖，不含预生成的 `.data` 地形。游戏资产不提交到 Git，也不包含在新版安装器中。
 
 正常使用请阅读[安装转换后的地形](#安装转换后的地形)。下述手动 Python/Datamine 流程供开发者使用，与安装器自动读取本机游戏的流程分开。
 
@@ -46,7 +46,7 @@ git -C .\War-Thunder-Datamine sparse-checkout set aces.vromfs.bin_u/levels
 git -C .\War-Thunder-Datamine checkout --detach FETCH_HEAD
 ```
 
-确认 `python` 为 64 位 Python 3.12。`requirements.txt` 固定 NumPy 2.3.5、Pillow 12.3.0、pyooz 0.0.8 和 zstandard 0.25.0。稀疏检出提供 `AtlasReferences.json` 所列 71 张地图的目标配置；手动配置必须与本机游戏资产匹配。
+确认 `python` 为 64 位 Python 3.12。`requirements.txt` 固定 NumPy 2.3.5、Pillow 12.3.0、pyooz 0.0.8 和 zstandard 0.25.0。稀疏检出提供 `AtlasReferences.json` 所列 88 张地图的目标配置；手动配置必须与本机游戏资产匹配。
 
 ### 手动转换
 
@@ -80,7 +80,7 @@ git -C .\War-Thunder-Datamine checkout --detach FETCH_HEAD
   maps/<id>/CustomHeightmapList.xml
 ```
 
-目录包含 71 张地图。栅格使用以米为单位的有符号 16 位小端高程，按从北到南、从西到东排列。元数据记录尺寸、边界和 SHA-256；来源 XML 使用零点模板，由安装器应用 geographic 或 Atlas 定位。手动脚本还生成构建约定中列出的目录和校验报告。`smalltests` 合成地形仅用于测试。
+目录包含 88 张地图。栅格使用以米为单位的有符号 16 位小端高程，按从北到南、从西到东排列。元数据记录尺寸、边界和 SHA-256；来源 XML 使用零点模板，由安装器应用 geographic 或 Atlas 定位。手动脚本还生成构建约定中列出的目录和校验报告。`smalltests` 合成地形仅用于测试。
 
 ## 输入来源与许可
 
@@ -131,7 +131,7 @@ Datamine 仅提供配置，不能单独生成游戏高程。将 `.bin` 或 `.blk
 
 ### 坐标布局
 
-默认 geographic 布局包含 14 张使用已审核地理估算位置的地图，以及 57 张使用 Atlas 回退的地图。转换结果、导出器内嵌配置和安装器元数据应使用同一套 71 张地图参考数据。
+默认 geographic 布局包含 14 张使用已审核地理估算位置的地图，以及 74 张使用 Atlas 回退的地图，共 88 张。转换结果、导出器内嵌配置和安装器元数据应使用同一套 88 张地图参考数据。
 
 需要纯 Atlas 技术布局时，安装器使用 `-atlas`，导出器使用 `-terrain-layout atlas`。仅改变一侧会导致错位。`-alt` 只能增加以米为单位的垂直偏移。原理见[地理坐标](../../docs/TERRAIN_GEOGRAPHIC.md)和 [Atlas 布局](../../docs/terrain-atlas.md)，逐图审核结果见[覆盖清单](georeference/coverage.json)。
 
@@ -171,8 +171,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\terrain\smalltes
 
 测试覆盖生成文件、格式转换和往返校验。列出命令不表示当前环境已执行通过，也不能替代两个 Tacview 版本的图形界面验证。
 
-## 比赛空战地图
+## 比赛与新增地图
 
-71 张地图目录包含日本港口（`avn_japan`）和红色沙漠（`avg_red_desert`）。即使内部文件名带陆战或海战前缀，也会按显式清单转换。两张地图在默认 geographic 布局下均采用 Atlas 回退；已有地图坐标不变。红色沙漠使用完整地图地形加局部 HM2 叠加，不能将局部高度图拉伸到全图。本次本机游戏安装器变更不新增跑道几何，这两张地图的跑道源几何尚未审核。更新两个 EXE，运行本机游戏安装器，再从原始回放重新导出。
+88 张地图目录包含日本港口（`avn_japan`）和红色沙漠（`avg_red_desert`），并新增 17 张地图。即使内部文件名带陆战或海战前缀，也会按显式清单转换。新增的 17 张地图全部采用 Atlas 回退；日本港口和红色沙漠在默认 geographic 布局下也采用 Atlas 回退。已有地图坐标（包括地理估算位置和 Atlas 锚点）保持不变。红色沙漠使用完整地图地形加局部 HM2 叠加，不能将局部高度图拉伸到全图。本次本机游戏安装器变更不新增跑道几何，新增的 17 张地图及上述两张比赛地图的跑道条目尚未审核。需配套更新两个 EXE，运行新版安装器从本机游戏重新转换，再从原始回放重新导出。
 
 地图转换缓存及日志在安装后继续保留，不自动删除。运行结束时显示缓存路径，并提示不再需要时手动清理；清理后再次安装需要重新转换。

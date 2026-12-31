@@ -32,6 +32,12 @@ func TestAtlasReferencesAreFrozenInCatalogOrder(t *testing.T) {
 		}
 		wantLat := float64(-60 + 15*(index/8))
 		wantLon := float64(-140 + 40*(index%8))
+		// Keep the original nine rows fixed. Additional maps occupy
+		// interleaved columns, 20 degrees from the original anchors.
+		if index >= 72 {
+			wantLat = float64(-60 + 15*((index-72)/8))
+			wantLon = float64(-160 + 40*((index-72)%8))
+		}
 		if ref.Latitude != wantLat || ref.Longitude != wantLon {
 			t.Fatalf("%q atlas = (%v,%v), want (%v,%v)", id, ref.Latitude, ref.Longitude, wantLat, wantLon)
 		}
@@ -40,8 +46,8 @@ func TestAtlasReferencesAreFrozenInCatalogOrder(t *testing.T) {
 		}
 		index++
 	}
-	if index != 71 {
-		t.Fatalf("atlas contains %d entries, want 71", index)
+	if index != 88 {
+		t.Fatalf("atlas contains %d entries, want 88", index)
 	}
 }
 

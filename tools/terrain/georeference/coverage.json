@@ -3,9 +3,9 @@
   "source_repository": "https://github.com/ShioUmiusi/WT-MAP-ANALYZE",
   "source_commit": "c26c0069558079df6597a7bc147cb91391509f89",
   "checked_at_utc": "2026-10-21T04:47:05.229Z",
-  "supported_map_count": 71,
+  "supported_map_count": 88,
   "enabled_count": 14,
-  "disabled_count": 57,
+  "disabled_count": 74,
   "installation": {
     "layout": "geographic",
     "output_directory": "WarThunderMaps",
@@ -39,9 +39,9 @@
   "checks": {
     "accepted_geo_pair_checks": 91,
     "accepted_geo_overlaps": 0,
-    "enabled_geo_vs_disabled_atlas_checks": 770,
+    "enabled_geo_vs_disabled_atlas_checks": 1036,
     "enabled_geo_vs_disabled_atlas_overlaps": 0,
-    "disabled_atlas_pair_checks": 1485,
+    "disabled_atlas_pair_checks": 2701,
     "disabled_atlas_overlaps": 0,
     "disabled_atlas_overlap_pairs": [],
     "world_bound_pixel_tolerance": 1,
@@ -54,7 +54,7 @@
     "disabled-low": 20,
     "disabled-advisory": 12,
     "disabled-candidate-check": 3,
-    "disabled-unresolved": 5
+    "disabled-unresolved": 22
   },
   "enabled": [
     {
@@ -1204,6 +1204,210 @@
         100.59386447976361,
         60.294286740927056
       ]
+    },
+    {
+      "id": "air_northern_islands",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "atlas_footprint": [
+        137.64513115343155,
+        58.8142572824317,
+        142.35486884656845,
+        61.1857427175683
+      ]
+    },
+    {
+      "id": "avg_abandoned_factory",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "atlas_footprint": [
+        -160.58871721164212,
+        -60.296435679392076,
+        -159.41128278835788,
+        -59.703564320607924
+      ]
+    },
+    {
+      "id": "avg_abandoned_town",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "atlas_footprint": [
+        -120.58871721164212,
+        -60.296435679392076,
+        -119.41128278835788,
+        -59.703564320607924
+      ]
+    },
+    {
+      "id": "avg_american_valley",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "atlas_footprint": [
+        -80.58871721164212,
+        -60.296435679392076,
+        -79.41128278835788,
+        -59.703564320607924
+      ]
+    },
+    {
+      "id": "avg_eastern_europe",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "atlas_footprint": [
+        -40.58871721164211,
+        -60.296435679392076,
+        -39.41128278835789,
+        -59.703564320607924
+      ]
+    },
+    {
+      "id": "avg_finland",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "atlas_footprint": [
+        -0.5887172116421127,
+        -60.296435679392076,
+        0.5887172116421127,
+        -59.703564320607924
+      ]
+    },
+    {
+      "id": "avg_korea_lake",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "atlas_footprint": [
+        39.41128278835789,
+        -60.296435679392076,
+        40.58871721164211,
+        -59.703564320607924
+      ]
+    },
+    {
+      "id": "avg_northern_india",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "atlas_footprint": [
+        78.82256557671577,
+        -60.59287135878415,
+        81.17743442328423,
+        -59.40712864121585
+      ]
+    },
+    {
+      "id": "avg_poland",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "atlas_footprint": [
+        119.41128278835788,
+        -60.296435679392076,
+        120.58871721164212,
+        -59.703564320607924
+      ]
+    },
+    {
+      "id": "avg_port_novorossiysk",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "atlas_footprint": [
+        -160.41628593255336,
+        -45.296435679392076,
+        -159.58371406744664,
+        -44.703564320607924
+      ]
+    },
+    {
+      "id": "avg_rheinland",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "atlas_footprint": [
+        -120.41628593255338,
+        -45.30569929437308,
+        -119.58371406744662,
+        -44.712827935588926
+      ]
+    },
+    {
+      "id": "avg_snow_alps",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "atlas_footprint": [
+        -80.41628593255338,
+        -45.296435679392076,
+        -79.58371406744662,
+        -44.703564320607924
+      ]
+    },
+    {
+      "id": "avg_tunisia_desert",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "atlas_footprint": [
+        -40.41628593255337,
+        -45.296435679392076,
+        -39.58371406744663,
+        -44.703564320607924
+      ]
+    },
+    {
+      "id": "avg_volokolamsk",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "atlas_footprint": [
+        -0.2081429662766869,
+        -45.14821783969604,
+        0.2081429662766869,
+        -44.85178216030396
+      ]
+    },
+    {
+      "id": "avn_aleutian_islands",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "atlas_footprint": [
+        39.58371406744663,
+        -45.296435679392076,
+        40.41628593255337,
+        -44.703564320607924
+      ]
+    },
+    {
+      "id": "avn_norway_islands",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "atlas_footprint": [
+        79.58371406744662,
+        -45.296435679392076,
+        80.41628593255338,
+        -44.703564320607924
+      ]
+    },
+    {
+      "id": "avn_peleliu",
+      "confidence": "unresolved",
+      "method": "Atlas technical placement; no geographic estimate",
+      "reason": "Atlas fallback: air mission terrain without a reviewed geographic reference",
+      "atlas_footprint": [
+        119.58371406744662,
+        -45.296435679392076,
+        120.41628593255338,
+        -44.703564320607924
+      ]
     }
   ],
   "special_checks": {
@@ -1220,5 +1424,5 @@
       "result": "disabled; upstream terrain solve rejected for land/water swap"
     }
   },
-  "catalog_updated_at_utc": "2026-10-27T04:11:27.243628+00:00"
+  "catalog_updated_at_utc": "2026-12-31T17:26:33.556590+00:00"
 }

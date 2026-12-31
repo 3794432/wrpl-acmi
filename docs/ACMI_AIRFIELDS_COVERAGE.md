@@ -2,7 +2,7 @@
 
 [中文](ACMI_AIRFIELDS_COVERAGE.zh-CN.md) · [Airfield selection](ACMI_AIRFIELDS.md)
 
-The catalogue contains 71 maps and 457 mission entries. Usable runway definitions are available for 67 maps. This page describes source coverage; actual export also depends on the replay's map, mission, and evidence for conditional layouts.
+The catalogue contains 88 maps and 457 mission entries. Usable runway definitions are available for 67 maps; the 17 newly added maps have unreviewed runway entries and zero mission entries. This page describes source coverage; actual export also depends on the replay's map, mission, and evidence for conditional layouts.
 
 The mission count is the number of catalogue entries for that map. Definition counts include alternatives across missions, ranks, and conditions, so they are not counts of airports active in one match. Missing or ambiguous geometry is omitted.
 
@@ -81,11 +81,29 @@ The mission count is the number of catalogue entries for that map. Definition co
 | `zhengzhou` | 6 | 203 | Source configured |
 | `avn_japan` | 0 | 0 | See notes below |
 | `avg_red_desert` | 0 | 0 | See notes below |
+| `air_northern_islands` | 0 | 0 | See notes below |
+| `avg_abandoned_factory` | 0 | 0 | See notes below |
+| `avg_abandoned_town` | 0 | 0 | See notes below |
+| `avg_american_valley` | 0 | 0 | See notes below |
+| `avg_eastern_europe` | 0 | 0 | See notes below |
+| `avg_finland` | 0 | 0 | See notes below |
+| `avg_korea_lake` | 0 | 0 | See notes below |
+| `avg_northern_india` | 0 | 0 | See notes below |
+| `avg_poland` | 0 | 0 | See notes below |
+| `avg_port_novorossiysk` | 0 | 0 | See notes below |
+| `avg_rheinland` | 0 | 0 | See notes below |
+| `avg_snow_alps` | 0 | 0 | See notes below |
+| `avg_tunisia_desert` | 0 | 0 | See notes below |
+| `avg_volokolamsk` | 0 | 0 | See notes below |
+| `avn_aleutian_islands` | 0 | 0 | See notes below |
+| `avn_norway_islands` | 0 | 0 | See notes below |
+| `avn_peleliu` | 0 | 0 | See notes below |
 
 ## Maps without usable runway sources
 
 - `air_race_phiphi_islands`: all eight checked race missions define air starts and no land-runway geometry.
 - `caribbean_islands`: the bounded CTA ship and event-name search found no mission whose root level is this map. The terrain level exists, but the checked mission sources establish neither a land runway nor carrier-only operation. This does not establish absence across all game versions.
 - `avn_japan`, `avg_red_desert`: terrain support added; runway mission geometry has not yet been reviewed.
+- `air_northern_islands`, `avg_abandoned_factory`, `avg_abandoned_town`, `avg_american_valley`, `avg_eastern_europe`, `avg_finland`, `avg_korea_lake`, `avg_northern_india`, `avg_poland`, `avg_port_novorossiysk`, `avg_rheinland`, `avg_snow_alps`, `avg_tunisia_desert`, `avg_volokolamsk`, `avn_aleutian_islands`, `avn_norway_islands`, `avn_peleliu`: newly added terrain; runway geometry has not yet been reviewed.
 
 Actual selection and elevation provenance are recorded in the ACMI `WT_Airfield*` fields.

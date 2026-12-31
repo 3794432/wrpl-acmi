@@ -110,6 +110,7 @@ def _build_render_lmap(
     packed: int = 0,
     stride: int = 8,
     bad_index: bool = False,
+    texture_header: tuple[int, int, int, int] = (0, 0, 0x10, 0),
 ):
     if len(cell_specs) != cells_x * cells_y:
         raise ValueError("cell_specs must match the grid")
@@ -179,8 +180,9 @@ def _build_render_lmap(
     sm += _pack_u32(len(bounds_block)) + bounds_block
 
     landmesh = bytearray()
-    landmesh += _pack_i32(0) + _pack_i32(0) + _pack_i32(1) + _pack_i32(0)
-    landmesh += _pack_i32(0) + _pack_i32(0x10) + _pack_i32(0)
+    tex_count, map_size, indices_offset, index_count = texture_header
+    landmesh += struct.pack("<4i", tex_count, 0, 1, 0)
+    landmesh += struct.pack("<3i", map_size, indices_offset, index_count)
     landmesh += b"\0" * 8
     landmesh += _compressed_zlib(mvd)
     landmesh += _pack_u32(len(sm)) + sm
@@ -259,6 +261,26 @@ class RenderMeshTests(unittest.TestCase):
         self.assertEqual(meta["bounds_axis_order"], ("x_min", "x_max", "z_min", "z_max"))
         self.assertEqual(meta["stream"], "lmap/render-mesh")
         self.assertGreater(meta["valid_pixel_count"], 0)
+
+    def test_empty_texture_map_with_null_offset(self):
+        # arcade_phiphi_crater still has real terrain triangles.
+        payload = _build_render_lmap(
+            [_plane_cell()], cells_x=1, cells_y=1, texture_header=(0, 16, 0, 0)
+        )
+        height, meta = decode_render_mesh(self._write(payload), self._decompress, resolution=20)
+        self.assertTrue(meta["mask"].all())
+        self.assertEqual(meta["landmesh"]["triangle_count"], 2)
+        self.assertGreater(float(height[-1, -1]), float(height[0, 0]))
+
+    def test_invalid_texture_offsets_are_rejected(self):
+        for header in ((1, 16, 0, 0), (0, 16, 0, 1), (0, 20, 0, 0),
+                       (0, 16, -1, 0), (0, 16, 15, 0)):
+            with self.subTest(header=header):
+                payload = _build_render_lmap(
+                    [_plane_cell()], cells_x=1, cells_y=1, texture_header=header
+                )
+                with self.assertRaisesRegex(RenderMeshFormatError, "texIndicesOfs"):
+                    decode_render_mesh(self._write(payload), self._decompress, resolution=20)
 
     def test_subregion_pixel_centres(self):
         payload = _build_render_lmap([_plane_cell()], cells_x=1, cells_y=1)

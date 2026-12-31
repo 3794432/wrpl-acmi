@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [Project README](../../README.md) · [Build and release](../../docs/standalone-build.md)
 
-The standalone installer reads the user's local War Thunder assets, converts the 71 known maps, and installs them in Tacview. It bundles portable CPython and four pinned packages, with no pre-generated `.data` terrain. Game assets are not stored in Git or included in the new installer.
+The standalone installer reads the user's local War Thunder assets, converts the 88 known maps, and installs them in Tacview. It bundles portable CPython and four pinned packages, with no pre-generated `.data` terrain. Game assets are not stored in Git or included in the new installer.
 
 For normal use, go to [installation](#install-converted-terrain). The manual Python/Datamine workflow below is for developers and is separate from the installer's automatic local reader.
 
@@ -46,7 +46,7 @@ git -C .\War-Thunder-Datamine sparse-checkout set aces.vromfs.bin_u/levels
 git -C .\War-Thunder-Datamine checkout --detach FETCH_HEAD
 ```
 
-Confirm that `python` is 64-bit Python 3.12. `requirements.txt` pins NumPy 2.3.5, Pillow 12.3.0, pyooz 0.0.8, and zstandard 0.25.0. The sparse checkout provides the 71 target level configs listed in `AtlasReferences.json`. Manual configs must match the local game assets.
+Confirm that `python` is 64-bit Python 3.12. `requirements.txt` pins NumPy 2.3.5, Pillow 12.3.0, pyooz 0.0.8, and zstandard 0.25.0. The sparse checkout provides the 88 target level configs listed in `AtlasReferences.json`. Manual configs must match the local game assets.
 
 ### Convert manually
 
@@ -80,7 +80,7 @@ Conversion creates a local cache (default `%LOCALAPPDATA%\wrpl-acmi\terrain`), i
   maps/<id>/CustomHeightmapList.xml
 ```
 
-The catalogue has 71 maps. Rasters use signed little-endian 16-bit metres, ordered north-to-south and west-to-east. Metadata records dimensions, bounds, and SHA-256; source XML uses the zero-origin template that the installer places geographically or in Atlas. The manual wrapper also produces catalogues and verification reports described in the build contract. Synthetic `smalltests` terrain is for tests only.
+The catalogue has 88 maps. Rasters use signed little-endian 16-bit metres, ordered north-to-south and west-to-east. Metadata records dimensions, bounds, and SHA-256; source XML uses the zero-origin template that the installer places geographically or in Atlas. The manual wrapper also produces catalogues and verification reports described in the build contract. Synthetic `smalltests` terrain is for tests only.
 
 ## Input sources and licensing
 
@@ -131,7 +131,7 @@ The default destination is `%APPDATA%\Tacview\Data\Terrain\Custom\WarThunderMaps
 
 ### Coordinate layout
 
-The reference catalogue contains 71 maps: 14 use reviewed geographic estimates and 57 use Atlas fallback. Converted terrain, exporter configuration, and installer metadata must use the same complete reference set.
+The reference catalogue contains 88 maps: 14 use reviewed geographic estimates and 74 use Atlas fallback. Converted terrain, exporter configuration, and installer metadata must use the same complete reference set.
 
 Use installer `-atlas` with exporter `-terrain-layout atlas` when deliberately choosing technical coordinates. These two settings must come from the same layout; the default on both sides is geographic. The exporter's `-alt` option remains a vertical offset in metres. Full details are in [TERRAIN_GEOGRAPHIC.md](../../docs/TERRAIN_GEOGRAPHIC.md), [terrain-atlas.md](../../docs/terrain-atlas.md), and [coverage](georeference/coverage.json).
 
@@ -160,7 +160,7 @@ The exporter is a self-contained executable. Run it directly from the package or
 .\dist\wrpl-acmi\wrpl-acmi.exe -in "C:\Replays\server-session" -out "C:\Replays\server-session.acmi"
 ```
 
-The exporter reads a client `.wrpl` or one match's server shard directory. Its normal lookup data, including `ecshashes`, is compiled in, so neither `run.bat`, a `data/` directory, nor an installed terrain set is required to export. Tacview is needed only to view the ACMI. Use `-terrain-layout geographic` (the default) for the 14-estimate and 57-Atlas-fallback catalog, or `-terrain-layout atlas` with the installer's `-atlas` for the technical layout. A vertical altitude offset can be applied with `-alt`.
+The exporter reads a client `.wrpl` or one match's server shard directory. Its normal lookup data, including `ecshashes`, is compiled in, so neither `run.bat`, a `data/` directory, nor an installed terrain set is required to export. Tacview is needed only to view the ACMI. Use `-terrain-layout geographic` (the default) for the 14-estimate and 74-Atlas-fallback catalog, or `-terrain-layout atlas` with the installer's `-atlas` for the technical layout. A vertical altitude offset can be applied with `-alt`.
 
 ## Installer checks
 
@@ -176,8 +176,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\terrain\smalltes
 
 The presence of these checks does not assert that every test or build has passed in the current working tree.
 
-## Tournament air maps
+## Tournament and added maps
 
-The 71-map catalogue includes Japanese Port (`avn_japan`) and Red Desert (`avg_red_desert`). Their ground/naval filename prefixes do not exclude them from the explicit targets. Both use Atlas fallback, including in the default geographic layout; existing map anchors are unchanged. Red Desert requires the full-map terrain decoder plus its partial HM2 overlay, not a stretched local height patch. The local-game installer change adds no runway geometry; source-backed runway geometry for these two maps has not yet been reviewed. Update both executables, run the local-game installer, and re-export the original replays.
+The 88-map catalogue includes Japanese Port (`avn_japan`) and Red Desert (`avg_red_desert`), plus 17 newly added maps. Their ground/naval filename prefixes do not exclude them from the explicit targets. All 17 additions use Atlas fallback, as do Japanese Port and Red Desert, including in the default geographic layout; existing map anchors are unchanged. Red Desert requires the full-map terrain decoder plus its partial HM2 overlay, not a stretched local height patch. The local-game installer change adds no runway geometry; runway mission geometry for these two maps and the 17 newly added maps has not yet been reviewed. Update both executables, run the local-game installer to reconvert the added maps from the local game, and re-export the original replays.
 
 Map conversion caches and logs are retained, including after installation. At completion the program prints the map-cache directory and a reminder to remove it manually when no longer needed. Removing it requires conversion again for a later installation. No automatic cache cleanup is performed.

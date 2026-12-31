@@ -49,7 +49,7 @@ The default game root is the **directory containing the EXE**, not the current w
 .\wrpl-terrain-installer.exe -game "C:\Games\War Thunder" -resolution 4096
 ```
 
-The installer reads local `levels/*.bin` terrain and `aces.vromfs.bin` configuration. Game assets remain read-only by default. It converts the 71 known maps into a local cache and installs to `%APPDATA%\Tacview\Data\Terrain\Custom\WarThunderMaps`. It adds no runway geometry.
+The installer reads local `levels/*.bin` terrain and `aces.vromfs.bin` configuration. Game assets remain read-only by default. It converts the 88 known maps into a local cache and installs to `%APPDATA%\Tacview\Data\Terrain\Custom\WarThunderMaps`. It adds no runway geometry; the 17 newly added maps have unreviewed runway entries.
 
 | Installer option | Meaning |
 | --- | --- |
@@ -82,7 +82,7 @@ The installer verifies converted-source metadata and SHA-256 before installation
 
 ## Coordinate layout and compatibility
 
-Both programs default to geographic placement: 14 reviewed WGS84 estimates and 57 Atlas fallbacks. Atlas fallback is a technical display location. To choose pure Atlas, select it in both programs:
+Both programs default to geographic placement: 14 reviewed WGS84 estimates and 74 Atlas fallbacks across 88 maps. Atlas fallback is a technical display location. To choose pure Atlas, select it in both programs:
 
 ```powershell
 .\wrpl-terrain-installer.exe -game "C:\Games\War Thunder" -atlas
@@ -91,7 +91,7 @@ Both programs default to geographic placement: 14 reviewed WGS84 estimates and 5
 
 Different layouts or reference configurations cause tracks and terrain to diverge. Fully quit and restart Tacview after installation, then re-export existing ACMI from the original WRPL. Exporter `-alt` changes height only.
 
-The 71-map catalogue includes Japanese Port (`avn_japan`) and Red Desert (`avg_red_desert`). This installer change does not expand runway geometry. The installer supports upgrading older terrain installations, including the 1.9.4 format. A failed format-selection step does not complete installation; retain its reported log.
+The 88-map catalogue includes Japanese Port (`avn_japan`) and Red Desert (`avg_red_desert`), plus 17 newly added maps that all use Atlas fallback. This installer change does not expand runway geometry; the 17 new maps are recorded with unreviewed runway entries. Update both executables and reconvert from the local game; existing map coordinates are unchanged. The installer supports upgrading older terrain installations, including the 1.9.4 format. A failed format-selection step does not complete installation; retain its reported log.
 
 ## Release naming
 

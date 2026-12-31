@@ -73,6 +73,12 @@
       "source_runway_candidates": 12,
       "status": "Configured"
     },
+    "air_northern_islands": {
+      "missions": 0,
+      "missions_with_runways": 0,
+      "source_runway_candidates": 0,
+      "status": "NoSourcedLandRunway"
+    },
     "air_pyrenees": {
       "missions": 2,
       "missions_with_runways": 2,
@@ -211,11 +217,65 @@
       "source_runway_candidates": 2,
       "status": "Configured"
     },
+    "avg_abandoned_factory": {
+      "missions": 0,
+      "missions_with_runways": 0,
+      "source_runway_candidates": 0,
+      "status": "NoSourcedLandRunway"
+    },
+    "avg_abandoned_town": {
+      "missions": 0,
+      "missions_with_runways": 0,
+      "source_runway_candidates": 0,
+      "status": "NoSourcedLandRunway"
+    },
+    "avg_american_valley": {
+      "missions": 0,
+      "missions_with_runways": 0,
+      "source_runway_candidates": 0,
+      "status": "NoSourcedLandRunway"
+    },
+    "avg_eastern_europe": {
+      "missions": 0,
+      "missions_with_runways": 0,
+      "source_runway_candidates": 0,
+      "status": "NoSourcedLandRunway"
+    },
     "avg_egypt_sinai": {
       "missions": 10,
       "missions_with_runways": 4,
       "source_runway_candidates": 108,
       "status": "Configured"
+    },
+    "avg_finland": {
+      "missions": 0,
+      "missions_with_runways": 0,
+      "source_runway_candidates": 0,
+      "status": "NoSourcedLandRunway"
+    },
+    "avg_korea_lake": {
+      "missions": 0,
+      "missions_with_runways": 0,
+      "source_runway_candidates": 0,
+      "status": "NoSourcedLandRunway"
+    },
+    "avg_northern_india": {
+      "missions": 0,
+      "missions_with_runways": 0,
+      "source_runway_candidates": 0,
+      "status": "NoSourcedLandRunway"
+    },
+    "avg_poland": {
+      "missions": 0,
+      "missions_with_runways": 0,
+      "source_runway_candidates": 0,
+      "status": "NoSourcedLandRunway"
+    },
+    "avg_port_novorossiysk": {
+      "missions": 0,
+      "missions_with_runways": 0,
+      "source_runway_candidates": 0,
+      "status": "NoSourcedLandRunway"
     },
     "avg_red_desert": {
       "missions": 0,
@@ -223,7 +283,49 @@
       "source_runway_candidates": 0,
       "status": "NoSourcedLandRunway"
     },
+    "avg_rheinland": {
+      "missions": 0,
+      "missions_with_runways": 0,
+      "source_runway_candidates": 0,
+      "status": "NoSourcedLandRunway"
+    },
+    "avg_snow_alps": {
+      "missions": 0,
+      "missions_with_runways": 0,
+      "source_runway_candidates": 0,
+      "status": "NoSourcedLandRunway"
+    },
+    "avg_tunisia_desert": {
+      "missions": 0,
+      "missions_with_runways": 0,
+      "source_runway_candidates": 0,
+      "status": "NoSourcedLandRunway"
+    },
+    "avg_volokolamsk": {
+      "missions": 0,
+      "missions_with_runways": 0,
+      "source_runway_candidates": 0,
+      "status": "NoSourcedLandRunway"
+    },
+    "avn_aleutian_islands": {
+      "missions": 0,
+      "missions_with_runways": 0,
+      "source_runway_candidates": 0,
+      "status": "NoSourcedLandRunway"
+    },
     "avn_japan": {
+      "missions": 0,
+      "missions_with_runways": 0,
+      "source_runway_candidates": 0,
+      "status": "NoSourcedLandRunway"
+    },
+    "avn_norway_islands": {
+      "missions": 0,
+      "missions_with_runways": 0,
+      "source_runway_candidates": 0,
+      "status": "NoSourcedLandRunway"
+    },
+    "avn_peleliu": {
       "missions": 0,
       "missions_with_runways": 0,
       "source_runway_candidates": 0,
@@ -26349,6 +26451,12 @@
       "status": "Configured"
     },
     {
+      "map_id": "air_northern_islands",
+      "missions": [],
+      "reason": "Runway geometry has not been reviewed for this map",
+      "status": "NoSourcedLandRunway"
+    },
+    {
       "map_id": "air_pyrenees",
       "missions": [
         {
@@ -47083,6 +47191,30 @@
       "status": "Configured"
     },
     {
+      "map_id": "avg_abandoned_factory",
+      "missions": [],
+      "reason": "Runway geometry has not been reviewed for this map",
+      "status": "NoSourcedLandRunway"
+    },
+    {
+      "map_id": "avg_abandoned_town",
+      "missions": [],
+      "reason": "Runway geometry has not been reviewed for this map",
+      "status": "NoSourcedLandRunway"
+    },
+    {
+      "map_id": "avg_american_valley",
+      "missions": [],
+      "reason": "Runway geometry has not been reviewed for this map",
+      "status": "NoSourcedLandRunway"
+    },
+    {
+      "map_id": "avg_eastern_europe",
+      "missions": [],
+      "reason": "Runway geometry has not been reviewed for this map",
+      "status": "NoSourcedLandRunway"
+    },
+    {
       "map_id": "avg_egypt_sinai",
       "missions": [
         {
@@ -53092,15 +53224,87 @@
       "status": "Configured"
     },
     {
+      "map_id": "avg_finland",
+      "missions": [],
+      "reason": "Runway geometry has not been reviewed for this map",
+      "status": "NoSourcedLandRunway"
+    },
+    {
+      "map_id": "avg_korea_lake",
+      "missions": [],
+      "reason": "Runway geometry has not been reviewed for this map",
+      "status": "NoSourcedLandRunway"
+    },
+    {
+      "map_id": "avg_northern_india",
+      "missions": [],
+      "reason": "Runway geometry has not been reviewed for this map",
+      "status": "NoSourcedLandRunway"
+    },
+    {
+      "map_id": "avg_poland",
+      "missions": [],
+      "reason": "Runway geometry has not been reviewed for this map",
+      "status": "NoSourcedLandRunway"
+    },
+    {
+      "map_id": "avg_port_novorossiysk",
+      "missions": [],
+      "reason": "Runway geometry has not been reviewed for this map",
+      "status": "NoSourcedLandRunway"
+    },
+    {
       "map_id": "avg_red_desert",
       "missions": [],
       "reason": "Tournament terrain is supported; runway mission geometry has not been reviewed for this map",
       "status": "NoSourcedLandRunway"
     },
     {
+      "map_id": "avg_rheinland",
+      "missions": [],
+      "reason": "Runway geometry has not been reviewed for this map",
+      "status": "NoSourcedLandRunway"
+    },
+    {
+      "map_id": "avg_snow_alps",
+      "missions": [],
+      "reason": "Runway geometry has not been reviewed for this map",
+      "status": "NoSourcedLandRunway"
+    },
+    {
+      "map_id": "avg_tunisia_desert",
+      "missions": [],
+      "reason": "Runway geometry has not been reviewed for this map",
+      "status": "NoSourcedLandRunway"
+    },
+    {
+      "map_id": "avg_volokolamsk",
+      "missions": [],
+      "reason": "Runway geometry has not been reviewed for this map",
+      "status": "NoSourcedLandRunway"
+    },
+    {
+      "map_id": "avn_aleutian_islands",
+      "missions": [],
+      "reason": "Runway geometry has not been reviewed for this map",
+      "status": "NoSourcedLandRunway"
+    },
+    {
       "map_id": "avn_japan",
       "missions": [],
       "reason": "Tournament terrain is supported; runway mission geometry has not been reviewed for this map",
+      "status": "NoSourcedLandRunway"
+    },
+    {
+      "map_id": "avn_norway_islands",
+      "missions": [],
+      "reason": "Runway geometry has not been reviewed for this map",
+      "status": "NoSourcedLandRunway"
+    },
+    {
+      "map_id": "avn_peleliu",
+      "missions": [],
+      "reason": "Runway geometry has not been reviewed for this map",
       "status": "NoSourcedLandRunway"
     },
     {
